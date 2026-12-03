@@ -1,0 +1,120 @@
+# ==============================================================================
+# XiaoLing (AI小灵) 开源全栈一键 Docker Compose 编排模板
+# 包含组件：
+#   1. postgres        : PostgreSQL 16 数据库（首次启动自动初始化 xiaoling 20 张表与基础种子数据）
+#   2. xiaoling-server : 智能硬件全双工语音网关后端（HTTP/WS 8010 + 内嵌 MQTT 2883）
+#   3. xiaoling-admin  : 硬件管理控制台 & 浏览器 ESP32 全协议仿真演练场（Nginx 8019）
+#
+# 快速启动：
+#   cp .env.example .env    # 建议修改随机密钥；接入实体 ESP32 时将 localhost 改为宿主机局域网 IP
+#   docker compose up -d --build
+#
+# 访问地址：
+#   - 管理后台与 Web 仿真演练场: http://localhost:8019 （初始账号: admin@example.com / 123456）
+#   - 语音网关健康检查:          http://localhost:8010/pbl/health
+# ==============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: xiaoling-postgres
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      POSTGRES_DB: ${POSTGRES_DB:-xiaoling}
+      POSTGRES_USER: ${POSTGRES_USER:-xiaoling}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xiaoling_local_db_change_me}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - xiaoling_pgdata:/var/lib/postgresql/data
+      - ./xiaoling-server/db/full/full_01_DDL.sql:/docker-entrypoint-initdb.d/01-ddl.sql:ro
+      - ./xiaoling-server/db/full/full_02_Seed_local.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-xiaoling} -d $${POSTGRES_DB:-xiaoling}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - xiaoling-net
+
+  xiaoling-server:
+    build:
+      context: ./xiaoling-server
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+    image: xiaoling-server:local
+    container_name: xiaoling-server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      APP_ENV: local
+      # 数据库连接配置
+      VOICEAI_DB_HOST: postgres
+      VOICEAI_DB_PORT: "5432"
+      VOICEAI_DB_USER: ${POSTGRES_USER:-xiaoling}
+      VOICEAI_DB_PASSWORD: ${POSTGRES_PASSWORD:-xiaoling_local_db_change_me}
+      VOICEAI_DB_NAME: ${POSTGRES_DB:-xiaoling}
+      VOICEAI_DB_SCHEMA: xiaoling
+      # 安全密钥（生产部署请务必在 .env 中替换为 >=32 位高强度随机字符串，且两把密钥不可相同）
+      VOICEAI_JWT_SECRET: ${VOICEAI_JWT_SECRET:-xiaoling_local_jwt_secret_change_in_production_32chars}
+      VOICEAI_DEVICE_AUTH_KEY: ${VOICEAI_DEVICE_AUTH_KEY:-xiaoling_local_dev_hmac_key_change_in_production_32chars}
+      VOICEAI_NOTIFY_API_KEY: ${VOICEAI_NOTIFY_API_KEY:-}
+      VOICEAI_SMTP_PASSWORD: ${VOICEAI_SMTP_PASSWORD:-}
+      VOICEAI_AZURE_CLIENT_SECRET: ${VOICEAI_AZURE_CLIENT_SECRET:-}
+      # 硬件网关下发端点（真机 ESP32 联调时，请在 .env 中将 localhost 改为宿主机局域网 IP 或公网域名）
+      VOICEAI_WEBSOCKET_URL: ${VOICEAI_WEBSOCKET_URL:-ws://localhost:8010/dev/ws}
+      VOICEAI_NOTIFY_BASE_URL: ${VOICEAI_NOTIFY_BASE_URL:-http://127.0.0.1:8010/pbl/notify}
+      VOICEAI_MQTT_ENABLED: ${VOICEAI_MQTT_ENABLED:-false}
+      VOICEAI_MQTT_EXTERNAL_ENDPOINT: ${VOICEAI_MQTT_EXTERNAL_ENDPOINT:-127.0.0.1:2883}
+      # 默认跳过启动期重型本地模型预热（无需预先下载数 GB 模型即可秒级拉起体验云端模型与后台）
+      VOICEAI_SKIP_MODEL_WARMUP: ${VOICEAI_SKIP_MODEL_WARMUP:-1}
+      VOICEAI_STORAGE_ROOT_DIR: /app/storage
+    ports:
+      - "${SERVER_PORT:-8010}:8010"
+      - "${MQTT_PORT:-2883}:2883"
+    volumes:
+      - ./xiaoling-server/storage:/app/storage
+      - ./xiaoling-server/config/config.yaml:/app/config/config.yaml:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8010/pbl/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    networks:
+      - xiaoling-net
+
+  xiaoling-admin:
+    build:
+      context: ./xiaoling-admin
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    image: xiaoling-admin:local
+    container_name: xiaoling-admin
+    restart: unless-stopped
+    depends_on:
+      xiaoling-server:
+        condition: service_healthy
+    ports:
+      - "${ADMIN_PORT:-8019}:8019"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8019/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    networks:
+      - xiaoling-net
+
+volumes:
+  xiaoling_pgdata:
+
+networks:
+  xiaoling-net:
+    driver: bridge

@@ -1,0 +1,39 @@
+# Python 虚拟环境与构建缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# 重型模型权重目录（运行环境统一通过宿主机数据卷挂载）
+models/
+
+# Git 版本控制、本地敏感环境与 IDE 配置 (SEC-17：严禁本地凭证、SQL 种子与辅助脚本打入运行镜像)
+.git/
+.gitignore
+.idea/
+.vscode/
+.DS_Store
+.env
+.env.*
+config/secrets.*.env
+config/secrets.env.example
+!.env.example
+db/
+deploy/
+scripts/
+mcp_server_settings.json
+
+# 运行时动态数据、日志、输出与临时目录（统一由宿主机挂载或容器内自动创建）
+tmp/*
+data/
+log/
+output/
+storage/
+
+# 文档与测试目录
+tests/
+docs/
+*.md

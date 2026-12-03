@@ -1,0 +1,18 @@
+{
+    "manufacturer": "espressif",
+    "type": "esp-box-3",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "esp-box-3",
+            "sdkconfig_append": [
+                "CONFIG_USE_MUSE_AVATAR_STYLE=y",
+                "CONFIG_USE_DEFAULT_MESSAGE_STYLE=n",
+                "CONFIG_USE_DEVICE_AEC=y",
+                "CONFIG_OTA_URL=\"https://jw-xiaoling.temvo.com/dev/ota\"",
+                "CONFIG_CLIENT_ID=\"Public\"",
+                "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y"
+            ]
+        }
+    ]
+}

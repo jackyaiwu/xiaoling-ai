@@ -1,0 +1,141 @@
+# ==============================================================================
+# XiaoLing Monorepo Global .gitignore
+# 适用范围: xiaoling-server (Python), xiaoling-admin (Web), xiaoling-esp32 (C/C++)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. 操作系统与通用编辑器忽略项 (OS & Editors)
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE 配置文件
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak
+.\$*.dtmp
+~\$*
+.project
+.pydevproject
+.settings/
+.codegraph/
+.clangd/
+.agents/
+
+# ------------------------------------------------------------------------------
+# 2. Python 通用构建、缓存与虚拟环境 (xiaoling-server)
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+!xiaoling-admin/public/lib/
+!xiaoling-admin/public/lib/**
+lib64/
+parts/
+sdist/
+var/
+wheels/
+!xiaoling-server/wheels/
+!xiaoling-server/wheels/**
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 虚拟环境
+.venv/
+venv/
+ENV/
+env/
+
+# 测试与覆盖率报告
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+
+# 运行时日志与本地临时文件
+tmp/
+storage/
+*.log
+server.log
+
+# ------------------------------------------------------------------------------
+# 3. ESP-IDF / C / C++ 嵌入式构建与依赖 (xiaoling-esp32)
+# ------------------------------------------------------------------------------
+xiaoling-esp32/build/
+xiaoling-esp32/sdkconfig
+xiaoling-esp32/sdkconfig.old
+xiaoling-esp32/dependencies.lock
+xiaoling-esp32/components/
+xiaoling-esp32/managed_components/
+xiaoling-esp32/releases/
+xiaoling-esp32/.devcontainer/
+xiaoling-esp32/.cache/
+xiaoling-esp32/main/assets/lang_config.h
+xiaoling-esp32/main/mmap_generate_emoji.h
+xiaoling-esp32/mmap_generate_*.h
+
+# 二进制固件产物
+*.bin
+*.elf
+*.map
+*.hex
+
+# ------------------------------------------------------------------------------
+# 4. Web 前端依赖与临时文件 (xiaoling-admin)
+# ------------------------------------------------------------------------------
+node_modules/
+.npm/
+.yarn/
+package-lock.json.bak
+
+# ------------------------------------------------------------------------------
+# 5. 本地大模型权重与敏感数据 (Pretrained Weights & Secrets)
+# ------------------------------------------------------------------------------
+models/
+.models/
+*.pt
+*.onnx
+!xiaoling-admin/public/models/
+!xiaoling-admin/public/models/kws/
+!xiaoling-admin/public/models/kws/**
+*.safetensors
+*.pth
+*.tar
+*.tar.gz
+
+# 本地数据、缓存与密钥配置文件
+.env
+.env.*
+!.env.example
+**/secrets.*.env
+!**/secrets.env.example
+data/.config.yaml
+data/.wakeup_words.yaml
+data/.mcp_server_settings.json
+data/bin/*.bin
+data/*.db
+data/*.sqlite

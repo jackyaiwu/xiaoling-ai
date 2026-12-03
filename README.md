@@ -1,0 +1,128 @@
+# XiaoLing (AI小灵)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](./xiaoling-server)
+[![React](https://img.shields.io/badge/React-19-61DAFB.svg)](./xiaoling-admin)
+[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v6.1-E7352C.svg)](./xiaoling-esp32)
+
+**XiaoLing（AI小灵）** 是一套专注于 **全双工流式语音大模型交互、ESP32 嵌入式硬件固件、以及企业级管理控制台（内置烧录前 ESP32 全协议 Web 仿真演练场）** 的软硬一体全栈开源系统（Monorepo）。
+
+---
+
+## ✨ 核心特性 (Key Highlights)
+
+- **🎙️ 双管道全双工实时语音网关**：原生支持 **级联管道（VAD + ASR + LLM + TTS）** 与 **端到端实时语音模型（S2S / Realtime）** 双模式无缝切换，基于 16kHz / 60ms Opus 帧流式传输与硬件级 AEC 回声消除实现随时自然打断（`abort`）。
+- **🧪 免烧录浏览器全协议仿真演练场**：`xiaoling-admin` 内置 `Playground/` 硬件仿真器，利用 WebAssembly Opus 编解码与 Sherpa-ONNX 浏览器离线唤醒，在刷写物理板卡前即可 1:1 验证 OTA 发现、6 位码配对、全双工对话、情绪反馈与摄像头视觉抓拍。
+- **📢 内嵌 MQTT 主动通知与插播告警**：服务端内置 MQTT Broker（默认端口 `2883`），支持外部业务系统通过 `POST /dev/notify` 向指定在线硬件下发普通排队播报或紧急打断告警。
+- **🧩 云端 + 设备端双 MCP 工具编排**：支持按智能体动态隔离挂载云端 MCP 服务，同时支持通过硬件端 MCP 协议直接控制设备音量、屏幕亮度、GPIO 外设与状态查询。
+- **🛡️ 企业级多模态调度与权限治理**：基于 PostgreSQL（独立 `xiaoling` Schema 共 20 张核心表）、UUIDv7 主键体系、密码/Microsoft Entra ID SSO 双认证及 Casbin RBAC 细粒度接口权限控制，支持管理后台可视化热切换各槽位模型服务商。
+
+---
+
+## 🏛 系统架构全貌 (Subsystem Matrix)
+
+代码库包含 **3 大核心子系统**，共同构成软硬件一体化的 AI 语音交互闭环：
+
+```text
+                                  +-------------------------------------------------+
+                                  |                    XiaoLing                      |
+                                  |       (AI小灵全双工智能硬件语音交互系统)        |
+                                  +-------------------------------------------------+
+                                                           |
+               +-------------------------------------------+-------------------------------------------+
+               |                                           |                                           |
+               v                                           v                                           v
+  1. xiaoling-server                           2. xiaoling-admin                            3. xiaoling-esp32
+  (智能硬件全双工语音网关后端)                (小灵硬件管理台 & ESP32 仿真演练场)         (ESP32 硬件端嵌入式 C/C++ 固件)
+```
+
+| 系统目录 | 语言与技术栈 | 核心定位与职责 | 维护状态 |
+| :--- | :--- | :--- | :--- |
+| [**`xiaoling-server/`**](./xiaoling-server) | Python 3.10+ / FastAPI / PostgreSQL (`xiaoling` 20 表) / amqtt | **AI小灵智能硬件全双工语音网关后端**（默认端口 `8010` + MQTT `2883`）。统一承载 `/dev/ws` 60ms Opus 双管道（Cascade + S2S）、OTA 发现、设备 6 位码绑定、视觉分析与内嵌 MQTT 主动通知。 | **[活跃开发核心]** |
+| [**`xiaoling-admin/`**](./xiaoling-admin) | React 19 / Vite 6 / TypeScript / WASM Opus / Sherpa-ONNX | **小灵硬件管理台 & ESP32 全协议仿真演练场**（默认端口 `8019`）。承接设备配对雷达、全模态服务商与多槽位智能体热切换、MQTT 通知管理及 `Playground/` Web 硬件仿真验证。 | **[活跃开发核心]** |
+| [**`xiaoling-esp32/`**](./xiaoling-esp32) | C/C++ / ESP-IDF v6.1 / FreeRTOS / LVGL 9.5 | **ESP32 硬件前端固件**（基于 `78/xiaozhi-esp32` 二次开发演进）。当前首要目标板为 **ESP32-S3-BOX-3**，负责硬件回声消除（AEC）、本地离线唤醒、屏幕像素角色/表情渲染、麦克风拾音与扬声器推流。 | **[活跃开发核心]** |
+
+---
+
+## 📡 核心通信协议契约 (Protocol Specifications)
+
+`xiaoling-server`（默认端口 `8010` + MQTT `2883`）统一暴露标准化网络端点：
+
+- **WebSocket 语音主通道**：`/dev/ws`（全双工 16kHz/60ms Opus 音频帧 + JSON 控制与打断信令）
+- **OTA 探测与 6 位码激活**：`POST /dev/ota`、`POST /dev/ota/activate`、`GET /dev/ota/download/{filename}`
+- **视觉多模态分析**：`POST /dev/vision`
+- **主动通知与 MQTT 广播**：`POST /dev/notify`、`GET /pbl/notify/{filename}` 及内嵌 MQTT 主题 `devices/p2p/{mac}`
+- **管理认证与系统治理**：`/pbl/auth/*`（密码与 Microsoft SSO）、`/usr/*`、`/adm/*`、`GET /pbl/health`
+
+---
+
+## 🚀 快速启动与部署指南 (Quickstart & Setup)
+
+> 📖 **完整的私有化部署、环境变量机密、本地离线模型下载、Microsoft Entra ID SSO 及 ESP32 真机接入说明，请参阅：**
+> 👉 **[《XiaoLing 全栈部署与配置指南 (`docs/SETUP_AND_CONFIGURATION_GUIDE.md`)》](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)**
+
+### 方式一：Docker Compose 一键全栈启动（推荐）
+
+自动拉起 `PostgreSQL 16`（首次启动自动建表并写入基础种子数据）、`xiaoling-server` 与 `xiaoling-admin`：
+
+```bash
+cp .env.example .env          # 按需修改密钥；接入实体 ESP32 时将 localhost 改为宿主机局域网 IP
+docker compose up -d --build
+```
+
+启动后访问 `http://localhost:8019`（初始管理员示例账号：`admin@example.com` / 密码：`123456`，首次登录后请立即修改密码）。
+
+### 方式二：本地源码分别启动
+
+#### 1. 初始化数据库与启动语音网关 (`xiaoling-server`)
+
+```bash
+# 1) 初始化 PostgreSQL 15+ 数据库 (假设已创建用户 xiaoling 与数据库 xiaoling)
+PGPASSWORD=<your_db_password> psql -h 127.0.0.1 -p 5432 -U xiaoling -d xiaoling -f xiaoling-server/db/full/full_01_DDL.sql
+PGPASSWORD=<your_db_password> psql -h 127.0.0.1 -p 5432 -U xiaoling -d xiaoling -f xiaoling-server/db/full/full_02_Seed_local.sql
+
+# 2) 配置本地机密并启动语音网关 (默认端口 8010 + 内嵌 MQTT 2883)
+cd xiaoling-server
+cp config/secrets.env.example config/secrets.local.env   # 编辑填入数据库密码及 >=32 位密钥
+uv sync
+uv run python main.py
+```
+
+#### 2. 启动硬件管理台与仿真演练场 (`xiaoling-admin`)
+
+```bash
+cd xiaoling-admin
+cp .env.example .env
+npm install
+npm run dev
+```
+
+#### 3. 编译与烧录 ESP32 硬件固件 (`xiaoling-esp32`)
+
+```bash
+cd xiaoling-esp32
+python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3
+```
+
+> 硬件端默认支持开箱体验模式，如需切换连接自建开源后端（热点配网修改、板级 `config.json` 固化或 `menuconfig` 配置）及局域网 `endpoints.websocket_url` 避坑说明，详见 **[全栈部署与配置指南 - 第 6 节](./docs/SETUP_AND_CONFIGURATION_GUIDE.md#6-esp32-硬件固件编译配网与切换自建后端-xiaoling-esp32)**。
+
+---
+
+## 📚 文档导航体系 (Documentation)
+
+- **[全栈部署与配置指南 (`docs/SETUP_AND_CONFIGURATION_GUIDE.md`)](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)**：PostgreSQL 建库与默认账号改密、机密注入、`config.yaml` 真机联调端点、本地离线模型权重放置、前端 HTTPS 安全上下文、Microsoft Entra ID SSO 与 ESP32 切换自建后端完整指引。
+- **[xiaoling-server (小灵智能硬件语音网关)](./xiaoling-server/README.md)**：[工程架构与路由说明](./xiaoling-server/README.md) · [数据库初始化规范](./xiaoling-server/db/README.md)
+- **[xiaoling-admin (小灵硬件管理台 & 仿真演练场)](./xiaoling-admin/README.md)**：[工程架构与启动说明](./xiaoling-admin/README.md)
+- **[xiaoling-esp32 (硬件前端固件)](./xiaoling-esp32/README.md)**：[固件工程说明](./xiaoling-esp32/README.md) · [硬件文档索引](./xiaoling-esp32/docs/README.md) · [赛博粤灵角色系统](./xiaoling-esp32/docs/avatar-system-guide.md) · [设备主动通知协议](./xiaoling-esp32/docs/notify.md) · [硬件 MCP 协议](./xiaoling-esp32/docs/mcp-protocol_zh.md)
+
+---
+
+## 📄 开源许可证与致谢 (License & Acknowledgments)
+
+本项目采用宽松的 **[MIT License](./LICENSE)** 开源许可证发布，允许个人与商业项目自由使用、修改和分发（需保留版权与许可声明）。
+
+### 致谢与上游组件合规声明
+
+- **[78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)**：本仓库硬件端固件子系统 [`xiaoling-esp32/`](./xiaoling-esp32) 基于虾哥团队开源的 `xiaozhi-esp32`（[MIT License](./xiaoling-esp32/LICENSE)）二次开发演进，特此向原作者及社区贡献者致谢。本项目与原小智官方团队及 `xiaozhi.me` 服务无商业隶属或官方背书关系。
+- **乐鑫官方组件 (`ESP-IDF` / `ESP-SR` / `esp_audio_codec`)**：ESP-IDF 框架遵循 `Apache-2.0` 协议；编译时通过 IDF 组件管理器拉取的乐鑫语音唤醒（WakeNet/AFE）及音频编解码库遵循 `Espressif (Modified) MIT License`，**仅限在乐鑫（Espressif）芯片硬件上运行使用**；ESP-SR 内置唤醒词涉及的相关品牌名称归各自权利人所有，商业量产前请使用自有授权唤醒词或通用唤醒词。
+- **开源生态组件**：感谢 [`LVGL`](https://lvgl.io/)（MIT）、[`FreeType`](https://freetype.org/)（FTL）、[`Sherpa-ONNX`](https://github.com/k2-fsa/sherpa-onnx)（Apache-2.0）、[`FunASR / SenseVoice`](https://github.com/modelscope/FunASR)（MIT）、[`Silero VAD`](https://github.com/snakers4/silero-vad)（MIT）及 [`FastAPI`](https://fastapi.tiangolo.com/)（MIT）等优秀开源项目提供的底层支撑。

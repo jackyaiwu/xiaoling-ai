@@ -1,0 +1,111 @@
+# ==============================================================================
+# XiaoLing 小灵基础全量配置文件 (local 环境 & 全局基础 Full Set 配置)
+# 规范要求：
+#   1. 本文件作为全量配置基线 (Full Set)，必须完整列出所有配置节点与参数键名；
+#      即使某个特性在 local 环境为 disabled（如 graylog / mqtt），
+#      也必须完整保留其下的 host、port、protocol 等全部子配置项，严禁因关闭而省略。
+#   2. dev / prd 环境通过 config.dev.yaml / config.prd.yaml 仅配置环境差异增量项，
+#      运行时按 APP_ENV 自动与本文件进行递归深度合并覆盖。
+#   3. 业务规则与运营策略统一由 PostgreSQL xiaoling.sys_settings 动态管理。
+#   4. 敏感凭证密钥统一由 Key Vault / secrets.{env}.env / 环境变量注入，严禁落入 YAML。
+# ==============================================================================
+
+# 1. 服务端网络监听与运行环境
+server:
+  ip: "0.0.0.0"
+  port: 8010
+  timezone_offset: "+8"                # 全局时区偏移（小时）
+  enable_docs: true                    # 是否暴露 Swagger /docs 与 OpenAPI 接口文档
+  allow_localhost_ssrf: true           # 是否允许外部工具/插件请求本机回环地址 (127.0.0.1 / localhost)
+  allow_stdio_mcp: false               # 是否允许启动本地 command (stdio) 类型的 MCP 子进程
+  skip_model_warmup: false             # 启动时是否跳过重型本地模型预热（生产 K8s 多副本开启以加快 Pod 就绪）
+  forwarded_allow_ips: "*"             # Uvicorn 信任的反向代理 IP 范围（透传 X-Forwarded-For 真实客户端 IP）
+  trusted_proxies:                     # 采信 X-Forwarded-For / X-Real-IP 的受信反向代理 CIDR 网段列表
+    - "127.0.0.0/8"
+    - "::1/128"
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+  cors_origin_regex: ""
+  cors_allowed_origins:
+    - "http://localhost:5173"
+    - "http://localhost:5174"
+    - "http://localhost:8019"
+    - "http://127.0.0.1:8019"
+    - "http://testserver"
+    - "https://testserver"
+
+# 2. 硬件对外网络网关映射端点 (供 OTA 下发与 ESP32 拉流访问)
+endpoints:
+  websocket_url: "ws://localhost:8010/dev/ws"           # OTA 设备探测下发给客户端的 WebSocket 语音长连接地址
+  notify_base_url: "http://127.0.0.1:8010/pbl/notify"   # 设备主动通知合成音频对外 HTTP 访问基础 URL (供 ESP32 拉流)
+  vision_url: ""                                        # 外部视觉分析服务端点 (空则使用内置 /dev/vision)
+
+# 3. PostgreSQL 数据库连接池配置 (独立 Schema: xiaoling)
+database:
+  host: "localhost"
+  port: 5432
+  user: "xiaoling"
+  password: ""                         # 数据库密码（统一由环境变量 VOICEAI_DB_PASSWORD / secrets.{env}.env / Key Vault 注入）
+  database: "xiaoling"
+  schema_name: "xiaoling"
+  min_pool_size: 2
+  max_pool_size: 10
+
+# 4. 宿主机通用外部挂载根目录与单层业务子目录 (也可通过环境变量 VOICEAI_STORAGE_ROOT_DIR 覆盖)
+storage:
+  root_dir: "./storage"
+  chat: "chat"
+  notify: "notify"
+  firmware: "firmware"
+  models: "models"
+  assets: "assets"
+  mcp: "mcp"
+  log: "log"
+
+# 5. 日志基础设施配置（即使 local 环境 graylog.enabled 为 false，仍保留完整参数集）
+log:
+  log_level: "INFO"
+  stdout: true                         # 控制台标准输出开关
+  file_enabled: true                   # 本地文件日志落盘开关 (位于 storage.root_dir/log/voiceai.log)
+  graylog:
+    enabled: false
+    env: "local"
+    host: "graylog.example.com"
+    port: 12201
+    protocol: "udp"
+    facility: "xiaoling-server"
+
+# 6. 嵌入式与外部 MQTT 广播信令网关配置
+mqtt:
+  enabled: false
+  port: 2883
+  bind: "0.0.0.0"
+  external_endpoint: "127.0.0.1:2883"  # 下发给 ESP32 设备的 MQTT 广播信令网关端点
+
+# 7. 设备接入、绑定与会话生命周期策略
+device:
+  idle_timeout: 300                    # 客户端静音无声空闲超时断开秒数
+  chat_auto_delete: true               # 实时语音对话音频在推流完成后是否自动清理
+  bind:
+    enabled: true                      # 是否强制要求新设备输入 6 位绑定码才能对话
+    prompt_interval: 60                # 未绑定设备播报 6 位绑定码的最小时间间隔秒数
+  auth:
+    enabled: true                      # 是否启用设备准入与 WebSocket HMAC 鉴权校验
+    expire_seconds: 2592000            # 设备 HMAC Token 有效期秒数（默认 30 天）
+
+# 8. SMTP 邮件投递基础设施 (用于管理端验证码投递，密码由环境变量 VOICEAI_SMTP_PASSWORD 注入)
+mail:
+  smtp_server: "smtp.example.com"
+  smtp_port: 465
+  ssl: true
+  account: "noreply@example.com"
+  sender_name: "小灵智能硬件平台"
+
+# 9. Microsoft Entra ID (Azure AD) 企业 SSO 客户端应用基础设施 (按需配置，Client Secret 由环境变量注入)
+azure_auth:
+  tenant_id: ""
+  client_id: ""
+  redirect_uris:
+    - "http://localhost:8019/auth/callback"
+    - "http://127.0.0.1:8019/auth/callback"
