@@ -1,6 +1,9 @@
 name: Sync Public Branch
 
 on:
+  pull_request:
+    branches:
+      - public-main
   push:
     branches:
       - public-main
@@ -12,18 +15,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: sync-public-branch
-  cancel-in-progress: false
+  group: sync-public-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  sync:
+  safety-check:
     if: vars.PUBLIC_SYNC_REPO != ''
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout public-main full history
+      - name: Checkout target revision full history
         uses: actions/checkout@v4
         with:
-          ref: public-main
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'public-main' }}
           fetch-depth: 0
 
       - name: Safety check (block internal-only markers & non-public files)
@@ -48,11 +51,24 @@ jobs:
 
           check_ref_clean "HEAD"
 
-          for tag in $(git tag -l 'v1.*'); do
-            check_ref_clean "refs/tags/$tag"
-          done
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            for tag in $(git tag -l 'v1.*'); do
+              check_ref_clean "refs/tags/$tag"
+            done
+          fi
 
-          echo "Safety checks passed for public-main and all v1.* tags."
+          echo "Safety checks passed."
+
+  sync:
+    needs: safety-check
+    if: vars.PUBLIC_SYNC_REPO != '' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public-main full history
+        uses: actions/checkout@v4
+        with:
+          ref: public-main
+          fetch-depth: 0
 
       - name: Push to external open-source repository
         env:
