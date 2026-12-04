@@ -266,7 +266,9 @@ async def test_device_registry_6_digit_bind_code_flow():
 @pytest.mark.asyncio
 async def test_device_registry_reject_and_inactive():
     """测试待配对设备被 reject 后置为 inactive，且后续上电探测被 DEVICE_DISABLED 阻断"""
-    settings = VoiceAIConfig.model_validate(TEST_MINIMAL_CONFIG)
+    settings = VoiceAIConfig.model_validate(
+        {**TEST_MINIMAL_CONFIG, "device": {"bind": {"enabled": True}}}
+    )
     mock_repo = MagicMock(spec=DeviceRepository)
     mock_repo.reject_pending_device = AsyncMock(return_value=True)
 
@@ -858,4 +860,106 @@ def test_schema_fail_fast_when_graylog_enabled_without_host():
             }
         )
     assert "未配置 log.graylog.host" in str(exc_info.value)
+
+
+@pytest.mark.asyncio
+async def test_ota_board_type_persisted_preserved_and_healed_on_bound_reboot():
+    """PUB-102-02：验证 /dev/ota 上报 board.name/board.type 正确写入，轮询 activate 不冲掉型号，且已绑定设备重启自动自愈 Unknown"""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from features.device.dependencies import get_device_registry, get_device_service
+    from features.device.router import router as device_router
+
+    settings = VoiceAIConfig.model_validate(
+        {**TEST_MINIMAL_CONFIG, "device": {"bind": {"enabled": True}}}
+    )
+    mock_repo = MagicMock(spec=DeviceRepository)
+    db_state = {}
+
+    async def fake_get_device(dev_id: str):
+        return db_state.get(dev_id)
+
+    async def fake_is_allowed(cid: str):
+        return cid == "Public"
+
+    async def fake_register_pending(device_id: str, bind_code: str, client_id: str = "", client_ip: str = "", board_type: str = "Unknown"):
+        prev = db_state.get(device_id, {})
+        resolved_bt = (
+            board_type
+            if (board_type and board_type != "Unknown")
+            else (prev.get("board_type") or "Unknown")
+        )
+        rec = {
+            "device_id": device_id,
+            "client_id": client_id,
+            "board_type": resolved_bt,
+            "bind_code": bind_code,
+            "is_bound": False,
+            "is_active": True,
+        }
+        db_state[device_id] = rec
+        return rec
+
+    async def fake_update_active(device_id: str, client_ip: str = "", board_type=None):
+        if device_id in db_state and board_type and board_type != "Unknown":
+            db_state[device_id]["board_type"] = board_type
+
+    mock_repo.get_device = AsyncMock(side_effect=fake_get_device)
+    mock_repo.is_client_id_allowed = AsyncMock(side_effect=fake_is_allowed)
+    mock_repo.register_or_update_pending = AsyncMock(side_effect=fake_register_pending)
+    mock_repo.update_active = AsyncMock(side_effect=fake_update_active)
+
+    registry = DeviceRegistry(settings, repo=mock_repo)
+    mock_service = MagicMock()
+    mock_service.build_ota_config = AsyncMock(
+        return_value={"websocket": {"url": "ws://localhost:8010/dev/ws", "token": "tok"}, "firmware": {"version": "1.0.2", "url": ""}}
+    )
+
+    test_app = FastAPI()
+    test_app.include_router(device_router)
+    test_app.dependency_overrides[get_device_registry] = lambda: registry
+    test_app.dependency_overrides[get_device_service] = lambda: mock_service
+
+    client = TestClient(test_app)
+
+    # 1) 未绑定设备上电 POST /dev/ota（同时上报 board.type 与精确构建名 board.name）-> 优先记录精确名称
+    res = client.post(
+        "/dev/ota",
+        headers={"Device-Id": "AA:BB:CC:00:11:22", "Client-Id": "Public"},
+        json={
+            "application": {"version": "1.0.2"},
+            "board": {"type": "bread-compact-wifi-lcd", "name": "bread-compact-wifi-lcd-240x240"},
+        },
+    )
+    assert res.status_code == 200
+    assert db_state["AA:BB:CC:00:11:22"]["board_type"] == "bread-compact-wifi-lcd-240x240"
+
+    # 2) 随后周期轮询无请求体的 POST /dev/ota/activate -> 绝不能把已入库的型号冲回 Unknown
+    res_act = client.post(
+        "/dev/ota/activate",
+        headers={"Device-Id": "AA:BB:CC:00:11:22", "Client-Id": "Public"},
+    )
+    assert res_act.status_code == 202
+    assert db_state["AA:BB:CC:00:11:22"]["board_type"] == "bread-compact-wifi-lcd-240x240"
+
+    # 3) 存量已绑定老设备原为 Unknown -> 重启请求 POST /dev/ota 后自动刷新为真实型号 esp-box-3
+    db_state["AA:BB:CC:00:11:33"] = {
+        "device_id": "AA:BB:CC:00:11:33",
+        "client_id": "Public",
+        "board_type": "Unknown",
+        "is_bound": True,
+        "is_active": True,
+    }
+    res_bound = client.post(
+        "/dev/ota",
+        headers={"Device-Id": "AA:BB:CC:00:11:33", "Client-Id": "Public"},
+        json={
+            "application": {"version": "1.0.2"},
+            "board": {"type": "esp-box-3", "name": "esp-box-3"},
+        },
+    )
+    assert res_bound.status_code == 200
+    assert db_state["AA:BB:CC:00:11:33"]["board_type"] == "esp-box-3"
+
 

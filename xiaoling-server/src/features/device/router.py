@@ -45,7 +45,8 @@ class ApplicationInfo(BaseModel):
 class BoardInfo(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
-    type: Optional[str] = Field(default="esp32-s3-box-3", description="开发板硬件型号")
+    type: Optional[str] = Field(default=None, description="开发板大类标识 (如 bread-compact-wifi-lcd)")
+    name: Optional[str] = Field(default=None, description="开发板精确构建名称 (如 bread-compact-wifi-lcd-240x240)")
 
 
 class OtaCheckRequest(BaseModel):
@@ -190,7 +191,17 @@ async def ota_post(
         else:
             payload = OtaCheckRequest()
 
-    device_model = payload.board.type if (payload.board and payload.board.type) else "Unknown"
+    raw_board_name = _validate_device_header_value(
+        payload.board.name if (payload and payload.board) else None
+    )
+    raw_board_type = _validate_device_header_value(
+        payload.board.type if (payload and payload.board) else None
+    )
+    if raw_board_name == "Unknown":
+        raw_board_name = None
+    if raw_board_type == "Unknown":
+        raw_board_type = None
+    device_model = raw_board_name or raw_board_type or "Unknown"
     device_version = (
         payload.application.version
         if (payload.application and payload.application.version)
@@ -207,6 +218,7 @@ async def ota_post(
             device_id=safe_device_id,
             client_id=safe_client_id,
             client_ip=client_ip,
+            board_type=device_model,
         )
         if not is_bound and bind_code == "DEVICE_DISABLED":
             return JSONResponse({"success": False, "message": "设备已被管理员停用"}, status_code=403)
@@ -221,6 +233,7 @@ async def ota_post(
             client_id=safe_client_id,
             device_model=device_model,
             device_version=device_version,
+            board_family=raw_board_type,
         )
 
         if not is_bound and bind_code:

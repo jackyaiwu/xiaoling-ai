@@ -121,6 +121,7 @@ class DeviceRegistry:
         device_id: str,
         client_id: Optional[str] = None,
         client_ip: Optional[str] = None,
+        board_type: Optional[str] = None,
     ) -> Tuple[bool, Optional[str]]:
         """
         检查设备是否已绑定：
@@ -132,6 +133,8 @@ class DeviceRegistry:
             return False, None
 
         now = int(time.time())
+        clean_bt = (board_type or "").strip()
+        valid_board = clean_bt if clean_bt and clean_bt != "Unknown" else None
 
         # 0. 若设备已被管理员明确停用/拒绝 (is_active = False)，无条件优先阻断
         dev_record = None
@@ -145,12 +148,17 @@ class DeviceRegistry:
         if not self.require_bind:
             if self._repo is not None:
                 await self._repo.bind_device_by_id(device_id, "open_mode_auto_bind")
-                await self._repo.update_active(device_id, client_ip or "")
+                if valid_board:
+                    await self._repo.update_active(device_id, client_ip or "", board_type=valid_board)
+                else:
+                    await self._repo.update_active(device_id, client_ip or "")
             else:
                 with self._lock:
+                    prev = self._fallback_bound.get(device_id, {})
                     self._fallback_bound[device_id] = {
                         "device_id": device_id,
                         "client_id": client_id or device_id,
+                        "board_type": valid_board or prev.get("board_type") or "Unknown",
                         "name": "open_mode_auto_bind",
                         "bound_at": now,
                         "last_ip": client_ip or "",
@@ -172,7 +180,10 @@ class DeviceRegistry:
                             f"已绑定设备 [{device_id}] 接入被拒：上报 client_id [{client_id}] 与登记值 [{bound_cid}] 不符"
                         )
                         return False, "INVALID_CLIENT_ID"
-                await self._repo.update_active(device_id, client_ip or "")
+                if valid_board:
+                    await self._repo.update_active(device_id, client_ip or "", board_type=valid_board)
+                else:
+                    await self._repo.update_active(device_id, client_ip or "")
                 return True, None
 
             # 若未绑定，在下发 binding code 前严格校验 client_id 是否在白名单中
@@ -206,6 +217,7 @@ class DeviceRegistry:
                 bind_code=bind_code,
                 client_id=client_id or device_id,
                 client_ip=client_ip or "",
+                board_type=valid_board or "Unknown",
             )
             if isinstance(saved_pending, dict) and saved_pending.get("bind_code"):
                 bind_code = str(saved_pending["bind_code"])
@@ -214,9 +226,13 @@ class DeviceRegistry:
         # 4. 兜底回退（仅当未注入 repo 的独立单元测试场景）
         with self._lock:
             if device_id in self._fallback_bound:
+                if valid_board:
+                    self._fallback_bound[device_id]["board_type"] = valid_board
                 return True, None
             if device_id in self._fallback_pending:
                 p_entry = self._fallback_pending[device_id]
+                if valid_board:
+                    p_entry["board_type"] = valid_board
                 if now - int(p_entry.get("created_at", 0)) <= BIND_CODE_TTL_SECONDS:
                     return False, p_entry["bind_code"]
             existing_codes = {
@@ -225,10 +241,12 @@ class DeviceRegistry:
             bind_code = _generate_bind_code()
             while bind_code in existing_codes:
                 bind_code = _generate_bind_code()
+            prev_bt = self._fallback_pending.get(device_id, {}).get("board_type")
             self._fallback_pending[device_id] = {
                 "device_id": device_id,
                 "bind_code": bind_code,
                 "client_id": client_id or device_id,
+                "board_type": valid_board or prev_bt or "Unknown",
                 "last_ip": client_ip or "",
                 "created_at": now,
             }
@@ -284,6 +302,7 @@ class DeviceRegistry:
                 "device_id": target_id,
                 "name": clean_name,
                 "client_id": client_id or p_info.get("client_id"),
+                "board_type": p_info.get("board_type") or "Unknown",
                 "agent_id": agent_id,
                 "bound_at": int(time.time()),
                 "is_active": True if is_active is None else is_active,

@@ -65,6 +65,19 @@ The monorepo consists of **3 core subsystems** working together as an end-to-end
 > 📖 **For complete self-hosting instructions, required secrets, local offline model weights, Microsoft Entra ID SSO, and physical ESP32 LAN/WAN connection setup, read:**
 > 👉 **[Full-Stack Setup & Configuration Guide (English)](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)** | **[《全栈部署与配置指南（中文）》](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)**
 
+### ⚡ 1-Minute Prebuilt Firmware Flash (No ESP-IDF Required)
+
+Want to try XiaoLing on your ESP32 board right away without installing the 5 GB ESP-IDF toolchain? Download a prebuilt all-in-one firmware zip (~`2.4 MB`, works with both the official demo gateway and your own self-hosted backend via Wi-Fi captive portal):
+
+- 📥 **Download Prebuilt Firmware**: **[GitHub Releases](https://github.com/jackyaiwu/xiaoling-ai/releases)** | **[Gitee Releases (China Mirror)](https://gitee.com/jackyaiwu/xiaoling-ai/releases)**
+  - `v1.0.2_espressif-esp-box-3.zip` — **Espressif ESP32-S3-BOX-3** (Hardware AEC + 320×240 LCD)
+  - `v1.0.2_bread-compact-wifi-lcd-240x240.zip` — **ESP32-S3 Breadboard + ST7789 240×240 LCD**
+  - `v1.0.2_bread-compact-wifi-s3cam-240x320.zip` — **ESP32-S3 Breadboard + Camera + ST7789 240×320 LCD**
+- 🔥 **Flash in 3 Steps from Your Browser**:
+  1. Download the `.zip` matching your board and extract `merged-binary.bin`;
+  2. Open **[Espressif Web ESPTool](https://espressif.github.io/esptool-js/)** in Chrome or Edge, plug in your board via USB, and click **Connect**;
+  3. Set **Flash Address** to **`0x0`**, select `merged-binary.bin`, and click **Program**. After flashing, press Reset, connect to the `Xiaoling-XXXX` Wi-Fi hotspot to configure Wi-Fi (and optionally enter your self-hosted `/dev/ota` URL under Advanced Settings).
+
 ### 0. Clone the Repository (GitHub & Gitee Mirrors)
 
 ```bash
@@ -117,7 +130,7 @@ npm run dev
 
 ```bash
 cd xiaoling-esp32
-python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3
+python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3 --zip
 ```
 
 > By default, the firmware supports an out-of-the-box cloud demo gateway. To point your ESP32 board to your self-hosted backend (via captive Wi-Fi portal, board `config.json`, or `idf.py menuconfig`) and avoid `localhost` WebSocket pitfalls, see **[Section 6 of the Setup & Configuration Guide](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md#6-esp32-firmware-build-wi-fi-provisioning--self-hosted-backend-switching-xiaoling-esp32)**.
