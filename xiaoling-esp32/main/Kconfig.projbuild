@@ -875,7 +875,7 @@ choice DISPLAY_STYLE
             Classic Xiaozhi display style with top bar, subtitle text, chat bubbles, and emotion icons.
 
     config USE_MUSE_AVATAR_STYLE
-        bool "Enable 'Xiaojie' Muse pixel avatar style (小杰 / 穗小灵)"
+        bool "Enable 'Xiaojie' Muse pixel avatar style (小灵)"
         help
             Xiaojie (Muse) procedural pixel lifeform avatar (Avatar 2, 210x210) with pure black background.
 

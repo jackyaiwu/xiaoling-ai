@@ -15,11 +15,11 @@
 **在这个长达 1 ~ 4 秒（甚至更长）的过程中：**
 - 自动断句模式（Auto Mode）下，设备状态依然保持为 `kDeviceStateListening`（状态栏显示“聆听中...”），但用户早已停止说话，界面毫无动态反馈；
 - 按键模式下，按键松开后设备直接跳回 `kDeviceStateIdle`（状态栏显示“待命”或时间），看起来如同会话被挂断；
-- 穗小灵像素头像底层明明预留了精美的思考动画 `AVATAR_MODE_THINKING`（金色粒子围绕旋转、挑眉），但完全未被激活。
+- 小灵像素头像底层明明预留了精美的思考动画 `AVATAR_MODE_THINKING`（金色粒子围绕旋转、挑眉），但完全未被激活。
 - **用户体感**：由于没有声音、界面又停在“聆听”或“待命”，会误以为设备卡死、网络丢包或指令被忽略。
 
 ### 1.2 改造目标
-引入正式的系统状态 **`kDeviceStateThinking`**，使设备在“用户表达完毕”与“AI 出声表达”之间，拥有明确的系统级思考状态，联动顶部状态栏提示“思考中...”与穗小灵金色粒子动效，并在 MCP 执行期间提供清晰的交互反馈。
+引入正式的系统状态 **`kDeviceStateThinking`**，使设备在“用户表达完毕”与“AI 出声表达”之间，拥有明确的系统级思考状态，联动顶部状态栏提示“思考中...”与小灵金色粒子动效，并在 MCP 执行期间提供清晰的交互反馈。
 
 ---
 
@@ -29,7 +29,7 @@
 
 ### 2.1 现存状态全景对照表
 
-| 序号 | 状态枚举 (`DeviceState`) | 状态语义 | 允许流向的目标状态 (`to`) | 触发条件与代码位置 | 状态栏显示 | 穗小灵头像模式 |
+| 序号 | 状态枚举 (`DeviceState`) | 状态语义 | 允许流向的目标状态 (`to`) | 触发条件与代码位置 | 状态栏显示 | 小灵头像模式 |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | `kDeviceStateUnknown` | 未知初始态 | `Starting` | 上电开机，`Application::Start()` | - | - |
 | 2 | `kDeviceStateStarting` | 外设初始化中 | `WifiConfiguring`<br>`Activating` | • 首次开机无配网信息或长按 Boot 键<br>• Wi-Fi 连网成功 (`HandleNetworkConnectedEvent`) | `等待网络...` | `BOOT` (黄色待机) |
@@ -102,10 +102,10 @@ stateDiagram-v2
 
 | 转换路径 (`from -> to`) | 触发条件与事件来源 | 系统行为与音频管线 | 界面与动效表现 |
 | :--- | :--- | :--- | :--- |
-| **`Listening -> Thinking`** | • 收到服务端 `{"type": "stt"}` 消息（语音识别完毕）<br>• 收到服务端 `{"type": "mcp"}` 消息（触发工具执行）<br>• 本地 VAD 检测到用户静音结束 | • 停止向服务端编码上传音频<br>• 保持音频会话通道开启<br>• 允许唤醒词打断（AFE WakeNet 待命） | • 状态栏显示：**`思考中...`**<br>• 穗小灵切换至：**`AVATAR_MODE_THINKING`**（金色粒子快速旋转、挑眉微眯） |
-| **`Thinking -> Speaking`** | • 收到服务端 `{"type": "tts", "state": "start"}`<br>• 首个 Opus 解码包入队准备播放 | • 启动解码器 `ResetDecoder()`<br>• 音频流写入播放队列 | • 状态栏显示：**`说话中...`**<br>• 穗小灵切换至：**`AVATAR_MODE_SPEAKING`**（粉色张嘴动效） |
-| **`Thinking -> Listening`** | • 用户在思考期间发声打断（Barge-in 重新发问）<br>• 服务端要求补充信息再次倾听 | • 重新开启音频采集与 Opus 编码发送 | • 状态栏切回：**`聆听中...`**<br>• 穗小灵切回：**`AVATAR_MODE_LISTENING`** |
-| **`Thinking -> Idle`** | • 思考超时（120秒超时断连）<br>• 用户按键挂断<br>• 服务端发生错误中断会话 | • 关闭音频传输通道，降低功耗模式 | • 状态栏恢复：**`待命`** (显示时间)<br>• 穗小灵恢复：**`AVATAR_MODE_IDLE`** (绿色呼吸) |
+| **`Listening -> Thinking`** | • 收到服务端 `{"type": "stt"}` 消息（语音识别完毕）<br>• 收到服务端 `{"type": "mcp"}` 消息（触发工具执行）<br>• 本地 VAD 检测到用户静音结束 | • 停止向服务端编码上传音频<br>• 保持音频会话通道开启<br>• 允许唤醒词打断（AFE WakeNet 待命） | • 状态栏显示：**`思考中...`**<br>• 小灵切换至：**`AVATAR_MODE_THINKING`**（金色粒子快速旋转、挑眉微眯） |
+| **`Thinking -> Speaking`** | • 收到服务端 `{"type": "tts", "state": "start"}`<br>• 首个 Opus 解码包入队准备播放 | • 启动解码器 `ResetDecoder()`<br>• 音频流写入播放队列 | • 状态栏显示：**`说话中...`**<br>• 小灵切换至：**`AVATAR_MODE_SPEAKING`**（粉色张嘴动效） |
+| **`Thinking -> Listening`** | • 用户在思考期间发声打断（Barge-in 重新发问）<br>• 服务端要求补充信息再次倾听 | • 重新开启音频采集与 Opus 编码发送 | • 状态栏切回：**`聆听中...`**<br>• 小灵切回：**`AVATAR_MODE_LISTENING`** |
+| **`Thinking -> Idle`** | • 思考超时（120秒超时断连）<br>• 用户按键挂断<br>• 服务端发生错误中断会话 | • 关闭音频传输通道，降低功耗模式 | • 状态栏恢复：**`待命`** (显示时间)<br>• 小灵恢复：**`AVATAR_MODE_IDLE`** (绿色呼吸) |
 | **`Idle -> Thinking`** | • 收到服务端下发的纯文本任务（免语音交互直接请求设备推理或执行 MCP） | • 唤醒系统执行任务 | • 状态栏显示：**`思考中...`** |
 
 ---
@@ -238,7 +238,7 @@ namespace Strings {
 ```cpp
 case kDeviceStateThinking:
     display->SetStatus(Lang::Strings::THINKING);
-    display->SetAvatarMode(AVATAR_MODE_THINKING);   // 触发穗小灵金色粒子旋转动效
+    display->SetAvatarMode(AVATAR_MODE_THINKING);   // 触发小灵金色粒子旋转动效
     audio_service_.EnableVoiceProcessing(false);    // 暂停录音编码上传
     audio_service_.EnableWakeWordDetection(true);   // 保持唤醒词打断能力
     break;
@@ -280,6 +280,6 @@ case kDeviceStateThinking:
 
 ## 五、方案优势与验证要点
 
-1. **彻底告别卡死感**：用户一闭麦、STT 一出，屏幕立刻显示“思考中...”，穗小灵立刻进入金色旋转粒子动效，即使大模型推理思考 2~4 秒或执行复杂 MCP 工具，用户体验完全丝滑连贯。
+1. **彻底告别卡死感**：用户一闭麦、STT 一出，屏幕立刻显示“思考中...”，小灵立刻进入金色旋转粒子动效，即使大模型推理思考 2~4 秒或执行复杂 MCP 工具，用户体验完全丝滑连贯。
 2. **打断保护健全**：在 `Thinking` 状态下仍保持 `EnableWakeWordDetection(true)`，允许用户随时插话打断当前思考。
 3. **架构语义完整**：未来任何需要根据设备状态联动的功能（如 LED 灯带、功耗管理策略等），都能直接读取 `kDeviceStateThinking`，具备极佳的工程扩展性。
