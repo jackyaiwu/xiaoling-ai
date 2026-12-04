@@ -293,7 +293,7 @@ export default function VoiceConsolePanel({
                 >
                   <div className="flex items-center gap-1.5 mb-1 px-1">
                     <span className="text-[11px] font-medium text-gray-400">
-                      {isUser ? "用户 (STT 语音识别)" : "AI 小灵 (TTS 语音合成)"}
+                      {isUser ? "用户 (STT 语音识别)" : "AI小灵 (TTS 语音合成)"}
                     </span>
                     <span className="font-mono text-[11px] text-gray-400">
                       {msg.time}

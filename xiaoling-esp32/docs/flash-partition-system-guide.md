@@ -1,6 +1,6 @@
 # Flash 分区系统架构与生命周期指南 (Flash Partition System Guide)
 
-本文档针对 AI小智（`xiaozhi-esp32`）的 **Flash 分区表（Partition Table）系统**进行全面深入的架构剖析，详细梳理其**分配机制、各分区存储内容、二进制数据组织格式、以及各存储信息的读写时机与生命周期**。
+本文档针对 **AI小灵（`xiaoling-esp32`）** 的 **Flash 分区表（Partition Table）系统**进行全面深入的架构剖析，详细梳理其**分配机制、各分区存储内容、二进制数据组织格式、以及各存储信息的读写时机与生命周期**。
 
 ---
 

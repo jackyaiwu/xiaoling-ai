@@ -1,6 +1,6 @@
 # 设备状态机与 AI 思考状态改造指南 (Device State Machine & Thinking State Guide)
 
-本文档针对AI小智（）的系统级设备状态机（`DeviceStateMachine`）进行全方位解析，详细对比**当前状态转换机制**与**引入 `kDeviceStateThinking`（AI 思考/工具执行）后的全新状态转移机制**，并提供清晰的 State Flow Diagram 与落地改造方案。
+本文档针对 **AI小灵（XiaoLing）** 的系统级设备状态机（`DeviceStateMachine`）进行全方位解析，详细对比**当前状态转换机制**与**引入 `kDeviceStateThinking`（AI 思考/工具执行）后的全新状态转移机制**，并提供清晰的 State Flow Diagram 与落地改造方案。
 
 ---
 

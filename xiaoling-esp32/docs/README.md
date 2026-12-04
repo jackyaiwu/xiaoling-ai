@@ -1,6 +1,6 @@
-# xiaozhi-esp32 硬件端技术文档索引 (Hardware Documentation)
+# xiaoling-esp32 硬件端技术文档索引 (Hardware Documentation)
 
-本文档归纳 `xiaozhi-esp32`（AI小智 ESP32 硬件前端固件）工程目录下的全部开发文档、板级驱动规格、系统定制指南与协议规范。
+本文档归纳 `xiaoling-esp32`（AI小灵 ESP32 硬件前端固件）工程目录下的全部开发文档、板级驱动规格、系统定制指南与协议规范。
 
 ---
 
