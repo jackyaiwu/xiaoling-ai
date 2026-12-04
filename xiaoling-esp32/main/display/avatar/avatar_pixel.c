@@ -1,6 +1,6 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 /*
- * Avatar: "穗小灵" (Sui-Ling) / "Cyber Yue-Ling" (赛博醒狮木棉灵)
+ * Avatar: "小灵" (Sui-Ling) / "Cyber Yue-Ling" (赛博醒狮木棉灵)
  *
  * Design Concept:
  * - City / Origin: Guangzhou (广州 / 羊城 / 穗城 / 花城)

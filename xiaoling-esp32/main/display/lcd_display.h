@@ -42,7 +42,7 @@ protected:
     lv_image_dsc_t activation_qr_dsc_{};
     uint16_t* activation_qr_buf_ = nullptr;
 
-    // Avatar2 (穗小灵 210x210)
+    // Avatar2 (小灵 210x210)
     lv_obj_t* avatar_image_ = nullptr;
     lv_image_dsc_t avatar_img_dsc_{};
     uint16_t* avatar_buffer_ = nullptr;

@@ -104,7 +104,7 @@
 ### 3. `llm` —— 大模型情绪与表情通知
 
 - **触发时机**：大模型生成回答首句时下发（通常一轮对话只触发一次）。
-- **业务行为**：调用 `display->SetEmotion(...)` 驱动屏幕居中 Emoji、GIF 动画或程序化 Avatar（如穗小灵）切换面部表情。
+- **业务行为**：调用 `display->SetEmotion(...)` 驱动屏幕居中 Emoji、GIF 动画或程序化 Avatar（如小灵）切换面部表情。
 - **数据结构**：
 ```json
 {
@@ -118,7 +118,7 @@
 #### 常见 `emotion` 类型映射表：
 > 💡 **归一化与兜底原则**：硬件端在接收到 `emotion` 字段后，先统一转换为全小写。未识别的标签或缺失的表情一律回退至 `neutral` 常态，杜绝无效状态渲染。
 
-| 情绪名 (`emotion`) | 状态来源 | 对应 Emoji | 穗小灵 Avatar 枚举 (`LcdDisplay`) | 视觉与动画呈现 |
+| 情绪名 (`emotion`) | 状态来源 | 对应 Emoji | 小灵 Avatar 枚举 (`LcdDisplay`) | 视觉与动画呈现 |
 | :--- | :--- | :--- | :--- | :--- |
 | `neutral` *(默认/兜底)* | FunASR 标准 / 缺省兜底 | `😶` | `AVATAR_EMOTION_NEUTRAL` | 灵动眨眼微抿嘴、舒缓木棉暖红光 |
 | `happy` | FunASR 标准 | `🙂` | `AVATAR_EMOTION_HAPPY` | 弯月笑眼、欢笑大笑口型、欢快雀跃小跳步、心动红光与爱心 |

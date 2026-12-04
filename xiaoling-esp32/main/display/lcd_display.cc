@@ -82,7 +82,7 @@ LcdDisplay::LcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_
     // Initialize LCD themes
     InitializeLcdThemes();
 
-    // 仅使用穗小灵 (Muse Avatar) 唯一显示模式，清理经典图文模式
+    // 仅使用小灵 (Muse Avatar) 唯一显示模式，清理经典图文模式
     style_ = "muse";
 
     // Load theme from settings (default to dark)
@@ -1209,7 +1209,7 @@ void LcdDisplay::SetupUI_Muse() {
     lv_obj_set_style_bg_color(container_, lv_color_black(), 0);
     lv_obj_set_style_border_color(container_, lv_color_black(), 0);
 
-    /* Avatar 2 (穗小灵 210x210) centered display */
+    /* Avatar 2 (小灵 210x210) centered display */
     const int AVATAR_SIZE = 210;
     muse_pixel_set_size(AVATAR_SIZE);
 
@@ -1301,7 +1301,7 @@ void LcdDisplay::SetupUI() {
     Display::SetupUI();  // Mark SetupUI as called
     DisplayLockGuard lock(this);
 
-    // 仅初始化穗小灵 (Muse Avatar) UI 架构
+    // 仅初始化小灵 (Muse Avatar) UI 架构
     SetupUI_Muse();
 }
 
@@ -1455,7 +1455,7 @@ void LcdDisplay::SetEmotion(const char* emotion) {
         return;
     }
 
-    // 非穗小灵模式（普通Emoji图片/Noto矢量字体模式）：统一小写处理
+    // 非小灵模式（普通Emoji图片/Noto矢量字体模式）：统一小写处理
     std::string emo_lower = emotion != nullptr ? emotion : "neutral";
     std::transform(emo_lower.begin(), emo_lower.end(), emo_lower.begin(), ::tolower);
 
@@ -1702,7 +1702,7 @@ void LcdDisplay::SetTheme(Theme* theme) {
 }
 
 void LcdDisplay::SetStyle(const std::string& style) {
-    // 仅保留穗小灵唯一显示模式，禁用模式切换
+    // 仅保留小灵唯一显示模式，禁用模式切换
     style_ = "muse";
 }
 

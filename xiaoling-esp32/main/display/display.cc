@@ -49,7 +49,7 @@ void Display::SetTheme(Theme* theme) {
 }
 
 std::string Display::CanonicalizeStyle(const std::string& style) {
-    // 仅保留穗小灵 (muse) 唯一模式，不再支持经典图文模式
+    // 仅保留小灵 (muse) 唯一模式，不再支持经典图文模式
     return "muse";
 }
 

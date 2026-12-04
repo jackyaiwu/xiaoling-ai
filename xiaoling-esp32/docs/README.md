@@ -11,7 +11,7 @@
 | **设备状态机与思考状态** | [`device-state-machine-thinking-guide.md`](./device-state-machine-thinking-guide.md) | 12 大运行状态、状态流转矩阵与 AI 思考状态（`kDeviceStateThinking`）深度设计。 |
 | **屏幕显示与渲染架构** | [`display-system-guide.md`](./display-system-guide.md) | LVGL 9.5 屏幕渲染架构、状态标签、字幕滚屏、气泡展示与表情动画机制。 |
 | **表情系统配置指南** | [`emotion-display-guide.md`](./emotion-display-guide.md) | 表情（Emoji/Emo）可见性、待机/开机显示策略与对话中表情响应。 |
-| **赛博粤灵像素角色系统** | [`avatar-system-guide.md`](./avatar-system-guide.md) | “穗小灵”赛博木棉舞狮像素角色渲染、7 种生命周期动效与眼嘴运动学。 |
+| **赛博粤灵像素角色系统** | [`avatar-system-guide.md`](./avatar-system-guide.md) | “小灵”赛博木棉舞狮像素角色渲染、7 种生命周期动效与眼嘴运动学。 |
 | **Flash 分区与生命周期** | [`flash-partition-system-guide.md`](./flash-partition-system-guide.md) | Flash 分区表（NVS, otadata, App, assets）、二进制打包与读写时序规范。 |
 | **服务端协议与消息处理** | [`server-protocol-messaging-guide.md`](./server-protocol-messaging-guide.md) | 10 类入站 JSON 消息、全小写情绪映射、字模降级与 Opus 音频流处理。 |
 | **MCP 设备端协议与架构** | [`mcp-guide.md`](./mcp-guide.md) | 设备端 `McpServer` 实现、`AddTool`、内置工具目录与自定义硬件外设 MCP 工具。 |
