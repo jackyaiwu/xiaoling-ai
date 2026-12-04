@@ -1,9 +1,13 @@
 # XiaoLing (AI小灵)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-xiaoling--ai-181717?logo=github)](https://github.com/jackyaiwu/xiaoling-ai)
+[![Gitee Repo](https://img.shields.io/badge/Gitee-xiaoling--ai-C71D23?logo=gitee)](https://gitee.com/jackyaiwu/xiaoling-ai)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](./xiaoling-server)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg)](./xiaoling-admin)
 [![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v6.1-E7352C.svg)](./xiaoling-esp32)
+
+**简体中文** | **[English](./README_EN.md)** &nbsp;·&nbsp; 📦 **代码仓库**：[GitHub](https://github.com/jackyaiwu/xiaoling-ai) | [Gitee（国内高速镜像）](https://gitee.com/jackyaiwu/xiaoling-ai) &nbsp;·&nbsp; 💬 **[关注公众号「AI杰克号」](#wechat-official-account)**
 
 **XiaoLing（AI小灵）** 是一套专注于 **全双工流式语音大模型交互、ESP32 嵌入式硬件固件、以及企业级管理控制台（内置烧录前 ESP32 全协议 Web 仿真演练场）** 的软硬一体全栈开源系统（Monorepo）。
 
@@ -59,7 +63,21 @@
 ## 🚀 快速启动与部署指南 (Quickstart & Setup)
 
 > 📖 **完整的私有化部署、环境变量机密、本地离线模型下载、Microsoft Entra ID SSO 及 ESP32 真机接入说明，请参阅：**
-> 👉 **[《XiaoLing 全栈部署与配置指南 (`docs/SETUP_AND_CONFIGURATION_GUIDE.md`)》](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)**
+> 👉 **[《XiaoLing 全栈部署与配置指南（中文）》](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)** | **[《Full-Stack Setup & Configuration Guide (English)》](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)**
+
+### 0. 克隆代码仓库（GitHub / Gitee 双源同步）
+
+海外及全球网络推荐从 GitHub 克隆；国内开发者可直接从 Gitee 镜像免代理高速拉取：
+
+```bash
+# 方式 A：从 GitHub 克隆 (Global)
+git clone https://github.com/jackyaiwu/xiaoling-ai.git
+
+# 方式 B：从 Gitee 克隆 (国内高速镜像，实时同步)
+git clone https://gitee.com/jackyaiwu/xiaoling-ai.git
+
+cd xiaoling-ai
+```
 
 ### 方式一：Docker Compose 一键全栈启动（推荐）
 
@@ -108,9 +126,35 @@ python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3
 
 ---
 
+<a id="wechat-official-account"></a>
+
+## 📲 关注公众号与免部署真机体验 (Community & Official WeChat)
+
+欢迎微信扫码关注作者公众号 **「AI杰克号」**（微信号：`jackyxywu`），获取 **AI小灵 / ESP32 软硬一体全栈实战连载、架构深度拆解、固件更新动态与更多自研 AI 工具**！
+
+<table>
+  <tr>
+    <td align="center" width="220">
+      <img src="./docs/assets/wechat_mp_qrcode.jpg" width="180" alt="AI杰克号微信公众号二维码" /><br/>
+      <sub>微信扫码关注 <b>「AI杰克号」</b></sub>
+    </td>
+    <td>
+      <b>🎁 硬件玩家免搭后端开箱体验 & 公众号自助设备管理</b><br/><br/>
+      若你手头已有 ESP32 开发板、想先体验语音交互再决定是否自建后端，刷入本仓固件配网后默认直连官方体验服，直接向 <b>「AI杰克号」</b> 公众号发消息即可自助管理设备：<br/>
+      <ul>
+        <li><b>绑定激活</b>：直接发送设备屏幕显示或语音播报的 <b>6 位数字验证码</b>（如 <code>123456</code>，10 分钟内有效），设备自动解锁进入对话态；</li>
+        <li><b>查看设备</b>：发送 <b><code>状态</code></b>（或 <code>我的设备</code> / <code>status</code>），查看当前微信号已绑设备列表、板卡型号与剩余配额；</li>
+        <li><b>自助解绑</b>：单台设备直接发送 <b><code>解绑</code></b>（或 <code>unbind</code>）；多台设备发送 <b><code>解绑 序号</code></b>（如 <code>解绑 1</code>）或 <b><code>解绑 设备MAC</code></b> 即可释放名额。</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 📚 文档导航体系 (Documentation)
 
-- **[全栈部署与配置指南 (`docs/SETUP_AND_CONFIGURATION_GUIDE.md`)](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)**：PostgreSQL 建库与默认账号改密、机密注入、`config.yaml` 真机联调端点、本地离线模型权重放置、前端 HTTPS 安全上下文、Microsoft Entra ID SSO 与 ESP32 切换自建后端完整指引。
+- **[全栈部署与配置指南（中文）](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)** / **[Setup & Configuration Guide (EN)](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)**：PostgreSQL 建库与默认账号改密、机密注入、`config.yaml` 真机联调端点、本地离线模型权重放置、前端 HTTPS 安全上下文、Microsoft Entra ID SSO 与 ESP32 切换自建后端完整指引。
 - **[xiaoling-server (小灵智能硬件语音网关)](./xiaoling-server/README.md)**：[工程架构与路由说明](./xiaoling-server/README.md) · [数据库初始化规范](./xiaoling-server/db/README.md)
 - **[xiaoling-admin (小灵硬件管理台 & 仿真演练场)](./xiaoling-admin/README.md)**：[工程架构与启动说明](./xiaoling-admin/README.md)
 - **[xiaoling-esp32 (硬件前端固件)](./xiaoling-esp32/README.md)**：[固件工程说明](./xiaoling-esp32/README.md) · [硬件文档索引](./xiaoling-esp32/docs/README.md) · [赛博粤灵角色系统](./xiaoling-esp32/docs/avatar-system-guide.md) · [设备主动通知协议](./xiaoling-esp32/docs/notify.md) · [硬件 MCP 协议](./xiaoling-esp32/docs/mcp-protocol_zh.md)
