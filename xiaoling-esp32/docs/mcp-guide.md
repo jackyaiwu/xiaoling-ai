@@ -1,6 +1,6 @@
 # MCP (Model Context Protocol) 架构与开发指南
 
-本文档全面梳理AI小智（）中关于 **MCP（模型上下文协议，Model Context Protocol）** 的技术架构、设备端实现原理、内置工具清单、自定义硬件工具添加方法以及第三方 MCP Server 的端云协同生态。
+本文档全面梳理 **AI小灵（XiaoLing）** 中关于 **MCP（模型上下文协议，Model Context Protocol）** 的技术架构、设备端实现原理、内置工具清单、自定义硬件工具添加方法以及第三方 MCP Server 的端云协同生态。
 
 ---
 
