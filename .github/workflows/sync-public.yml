@@ -1,0 +1,82 @@
+name: Sync Public Branch
+
+on:
+  push:
+    branches:
+      - public-main
+    tags:
+      - "v1.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-public-branch
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.PUBLIC_SYNC_REPO != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public-main full history
+        uses: actions/checkout@v4
+        with:
+          ref: public-main
+          fetch-depth: 0
+
+      - name: Safety check (block internal-only markers & non-public files)
+        run: |
+          set -euo pipefail
+
+          check_ref_clean() {
+            local ref="$1"
+            if git ls-tree -r "$ref" --name-only | grep -qx '\.internal-only' || [ -n "$(git log "$ref" --oneline -- .internal-only)" ]; then
+              echo "::error::Blocked: .internal-only marker detected in $ref or its commit history!"
+              exit 1
+            fi
+
+            local forbidden
+            forbidden=$(git ls-tree -r "$ref" --name-only | grep -E '(^|/)secrets\..*\.env$|(^|/)config\.(dev|prd)\.yaml$|(^|/)full_02_Seed_(dev|prd)\.sql$' || true)
+            if [ -n "$forbidden" ]; then
+              echo "::error::Blocked: non-public config or seed files detected in $ref:"
+              echo "$forbidden"
+              exit 1
+            fi
+          }
+
+          check_ref_clean "HEAD"
+
+          for tag in $(git tag -l 'v1.*'); do
+            check_ref_clean "refs/tags/$tag"
+          done
+
+          echo "Safety checks passed for public-main and all v1.* tags."
+
+      - name: Push to external open-source repository
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PUBLIC_SYNC_SSH_KEY }}
+          TARGET_REPO: ${{ vars.PUBLIC_SYNC_REPO }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error::Missing PUBLIC_SYNC_SSH_KEY secret."
+            exit 1
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+
+          git remote add public-target "git@github.com:${TARGET_REPO}.git"
+          git push public-target HEAD:refs/heads/main
+
+          V1_TAGS=$(git tag -l 'v1.*')
+          if [ -n "$V1_TAGS" ]; then
+            for tag in $V1_TAGS; do
+              git push public-target "refs/tags/${tag}:refs/tags/${tag}"
+            done
+          fi
