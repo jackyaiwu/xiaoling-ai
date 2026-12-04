@@ -65,6 +65,19 @@
 > 📖 **完整的私有化部署、环境变量机密、本地离线模型下载、Microsoft Entra ID SSO 及 ESP32 真机接入说明，请参阅：**
 > 👉 **[《XiaoLing 全栈部署与配置指南（中文）》](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)** | **[《Full-Stack Setup & Configuration Guide (English)》](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)**
 
+### ⚡ 免编译 1 分钟网页刷机体验（硬件新手推荐）
+
+不想在本地折腾 5GB 的 ESP-IDF 编译环境？我们已在 **Releases** 提供开箱即用的一键合并固件包（约 `2.4 MB`，同时兼容官方体验服免部署体验与热点配网切换自建后端）：
+
+- 📥 **预编译固件下载**：**[GitHub Releases](https://github.com/jackyaiwu/xiaoling-ai/releases)** | **[Gitee 发行版（国内高速直连）](https://gitee.com/jackyaiwu/xiaoling-ai/releases)**
+  - `v1.0.2_espressif-esp-box-3.zip`：适配 **乐鑫 ESP32-S3-BOX-3**（板载硬件 AEC + 320×240 彩屏）
+  - `v1.0.2_bread-compact-wifi-lcd-240x240.zip`：适配 **ESP32-S3 面包板 + ST7789 240×240 彩屏**
+  - `v1.0.2_bread-compact-wifi-s3cam-240x320.zip`：适配 **ESP32-S3 面包板 + 摄像头 + ST7789 240×320 彩屏**
+- 🔥 **免装软件浏览器 3 步直刷**：
+  1. 下载对应板型的 `.zip` 压缩包，解压得到单个 `merged-binary.bin`；
+  2. 使用 Chrome / Edge 浏览器打开 **[乐鑫官方网页烧录工具 (Web ESPTool)](https://espressif.github.io/esptool-js/)**，用 USB 数据线连接开发板后点击 **Connect**；
+  3. **Flash Address（起始地址）填入 `0x0`**，文件选择 `merged-binary.bin`，点击 **Program** 烧录；完成后按复位键重启，手机连接 `Xiaoling-XXXX` Wi-Fi 热点配网即可（默认直连体验服扫码即用，亦可在配网页面填入自建后端 `/dev/ota` 地址）。
+
 ### 0. 克隆代码仓库（GitHub / Gitee 双源同步）
 
 海外及全球网络推荐从 GitHub 克隆；国内开发者可直接从 Gitee 镜像免代理高速拉取：
@@ -119,7 +132,7 @@ npm run dev
 
 ```bash
 cd xiaoling-esp32
-python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3
+python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3 --zip
 ```
 
 > 硬件端默认支持开箱体验模式，如需切换连接自建开源后端（热点配网修改、板级 `config.json` 固化或 `menuconfig` 配置）及局域网 `endpoints.websocket_url` 避坑说明，详见 **[全栈部署与配置指南 - 第 6 节](./docs/SETUP_AND_CONFIGURATION_GUIDE.md#6-esp32-硬件固件编译配网与切换自建后端-xiaoling-esp32)**。

@@ -91,6 +91,7 @@ class DeviceService:
         client_id: str,
         device_model: str,
         device_version: str,
+        board_family: Optional[str] = None,
     ) -> Dict[str, Any]:
         websocket_url = self._settings.endpoints.websocket_url
         if not websocket_url or not str(websocket_url).strip():
@@ -143,17 +144,25 @@ class DeviceService:
                 f"为设备 {device_id} 下发 MQTT 待机与通知通道配置: endpoint={str(mqtt_endpoint).strip()}"
             )
 
+        lookup_models: List[str] = [device_model]
+        if board_family and board_family not in lookup_models:
+            lookup_models.append(board_family)
+
         candidates: List[Tuple[str, str]] = []
         if self._firmware_repo is not None:
-            db_firmwares = await self._firmware_repo.list_published_by_board(device_model)
-            for fw in db_firmwares:
-                candidates.append((str(fw["version"]), str(fw["file_name"])))
+            for model_key in lookup_models:
+                db_firmwares = await self._firmware_repo.list_published_by_board(model_key)
+                for fw in db_firmwares:
+                    item = (str(fw["version"]), str(fw["file_name"]))
+                    if item not in candidates:
+                        candidates.append(item)
 
         bin_dir = get_firmware_dir(self._settings)
         files_by_model = await asyncio.to_thread(_scan_firmware_files, bin_dir)
-        for ver, fname in files_by_model.get(device_model, []):
-            if (ver, fname) not in candidates:
-                candidates.append((ver, fname))
+        for model_key in lookup_models:
+            for ver, fname in files_by_model.get(model_key, []):
+                if (ver, fname) not in candidates:
+                    candidates.append((ver, fname))
 
         candidates.sort(key=lambda it: _parse_version(it[0]), reverse=True)
         for ver, fname in candidates:

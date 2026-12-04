@@ -251,10 +251,14 @@ class DeviceRepository(BaseRepository):
                 device_id, client_id, board_type, bind_code,
                 is_bound, last_ip, agent_id, updated_at
             )
-            VALUES ($1, $2, $3, $4, FALSE, $5, NULL, NOW())
+            VALUES ($1, $2, COALESCE(NULLIF($3, ''), 'Unknown'), $4, FALSE, $5, NULL, NOW())
             ON CONFLICT (device_id) DO UPDATE SET
                 client_id = EXCLUDED.client_id,
-                board_type = EXCLUDED.board_type,
+                board_type = CASE
+                    WHEN EXCLUDED.board_type IS NOT NULL AND EXCLUDED.board_type <> '' AND EXCLUDED.board_type <> 'Unknown'
+                    THEN EXCLUDED.board_type
+                    ELSE COALESCE(NULLIF(dev_devices.board_type, ''), 'Unknown')
+                END,
                 bind_code = EXCLUDED.bind_code,
                 last_ip = EXCLUDED.last_ip,
                 agent_id = NULL,
@@ -406,12 +410,23 @@ class DeviceRepository(BaseRepository):
             )
             return "UPDATE 1" in res
 
-    async def update_active(self, device_id: str, client_ip: str = "") -> None:
+    async def update_active(
+        self, device_id: str, client_ip: str = "", board_type: Optional[str] = None
+    ) -> None:
+        clean_bt = (board_type or "").strip()
+        effective_bt = clean_bt if clean_bt and clean_bt != "Unknown" else None
         async with self.acquire() as conn:
             await conn.execute(
-                "UPDATE dev_devices SET last_active_at = NOW(), last_ip = COALESCE(NULLIF($1, ''), last_ip) WHERE device_id = $2",
+                """
+                UPDATE dev_devices
+                SET last_active_at = NOW(),
+                    last_ip = COALESCE(NULLIF($1, ''), last_ip),
+                    board_type = COALESCE($3, board_type)
+                WHERE device_id = $2
+                """,
                 client_ip,
                 device_id,
+                effective_bt,
             )
 
     async def reassign_devices(
