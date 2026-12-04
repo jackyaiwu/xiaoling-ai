@@ -1,12 +1,14 @@
 # XiaoLing 全栈部署与配置指南 (Setup & Configuration Guide)
 
+**简体中文** | **[English](./SETUP_AND_CONFIGURATION_GUIDE_EN.md)** &nbsp;·&nbsp; 📦 **代码仓库**：[GitHub](https://github.com/jackyaiwu/xiaoling-ai) | [Gitee（国内高速镜像）](https://gitee.com/jackyaiwu/xiaoling-ai) &nbsp;·&nbsp; 🏠 [返回主页 README](../README.md)
+
 本文档面向社区开发者与私有化部署团队，完整说明 **XiaoLing（AI小灵）** 三大子系统（`xiaoling-server` 语音网关、`xiaoling-admin` 硬件管理台与 Web 仿真演练场、`xiaoling-esp32` 嵌入式固件）从零初始化、核心配置项、本地离线模型部署、企业 SSO 接入到真机联调的全流程。
 
 ---
 
 ## 1. 环境前置要求 (Prerequisites)
 
-> **一键容器化快捷方式**：若你希望跳过本地 Python / Node / PostgreSQL 环境搭建，可直接在仓库根目录执行 `cp .env.example .env && docker compose up -d --build`（详见根目录 [`docker-compose.yml`](../docker-compose.yml) 与 [`.env.example`](../.env.example)），首次启动会自动挂载 `db/full/` 完成 20 张表结构与基础种子初始化。接入实体 ESP32 时只需修改 `.env` 中的 `VOICEAI_WEBSOCKET_URL` 与 `VOICEAI_NOTIFY_BASE_URL` 为宿主机局域网 IP 即可。
+> **一键容器化快捷方式**：克隆仓库（GitHub: `git clone https://github.com/jackyaiwu/xiaoling-ai.git` 或国内 Gitee: `git clone https://gitee.com/jackyaiwu/xiaoling-ai.git`）后，若你希望跳过本地 Python / Node / PostgreSQL 环境搭建，可直接在仓库根目录执行 `cp .env.example .env && docker compose up -d --build`（详见根目录 [`docker-compose.yml`](../docker-compose.yml) 与 [`.env.example`](../.env.example)），首次启动会自动挂载 `db/full/` 完成 20 张表结构与基础种子初始化。接入实体 ESP32 时只需修改 `.env` 中的 `VOICEAI_WEBSOCKET_URL` 与 `VOICEAI_NOTIFY_BASE_URL` 为宿主机局域网 IP 即可。
 
 | 子系统 / 基础组件 | 版本要求 | 用途说明 |
 | :--- | :--- | :--- |
@@ -250,8 +252,23 @@ npm run dev
 
 | 模式 | OTA 地址 (`CONFIG_OTA_URL`) | 6 位绑定码激活方式 |
 | :--- | :--- | :--- |
-| **模式 A：直连官方体验服（默认开箱即用）** | 默认指向 `https://jw-xiaoling.temvo.com/dev/ota`（`Client-Id: Public`） | 无需部署后端。设备联网后屏幕显示 **官方微信公众号二维码 + 6 位验证码**，用手机微信扫码关注公众号并直接发送该 6 位数字，设备即自动激活进入对话态。 |
+| **模式 A：直连官方体验服（默认开箱即用）** | 默认指向 `https://jw-xiaoling.temvo.com/dev/ota`（`Client-Id: Public`） | 无需部署后端。设备联网后屏幕显示 **官方微信公众号二维码 + 6 位验证码**（无屏板卡会直接语音播报 6 位验证码），用手机微信扫码关注公众号 **「AI杰克号」** 并发送该 6 位数字，设备即自动激活进入对话态。 |
 | **模式 B：切换至自建开源后端** | 改为你的自建地址（如 `http://192.168.1.100:8010/dev/ota` 或 `https://voice.example.com/dev/ota`） | 设备联网后播报并显示同一组 **6 位验证码**（无需理会屏幕上的默认公众号二维码）；打开你自建的 `xiaoling-admin` 管理后台 -> **「设备管理」->「添加/绑定设备」**，输入该 6 位数字点击确认即可立即解锁激活。 |
+
+#### 官方体验服（模式 A）：微信公众号「AI杰克号」扫码与自助管理指令
+
+在模式 A 下（特别是使用无屏幕开发板仅靠扬声器听取 6 位数字验证码时），可直接扫描下方二维码关注官方微信公众号 **「AI杰克号」**（微信号：`jackyxywu`），通过向公众号发送纯文本指令完成设备绑定、查询与解绑：
+
+<p align="left">
+  <img src="./assets/wechat_mp_qrcode.jpg" width="160" alt="AI杰克号微信公众号二维码" />
+</p>
+
+| 发送给公众号的文本消息 | 功能说明与行为逻辑 |
+| :--- | :--- |
+| **`123456`**（6 位数字验证码） | **绑定并激活设备**：发送设备屏幕显示或语音播报的 6 位数字（支持中间带空格如 `123 456`，验证码 10 分钟内有效），校验通过后设备屏幕自动解锁进入待命对话态。 |
+| **`状态`**（或 `我的设备` / `设备` / `status`） | **查看已绑设备与配额**：返回当前微信号名下已绑定的所有设备序号、设备标识（MAC）、开发板型号，以及当前已用/最大可绑台数配额。 |
+| **`解绑`**（或 `unbind`） | **快捷解绑（单设备）**：当名下仅绑定了 1 台设备时直接解除绑定；若名下有多台设备，公众号会列出带序号的设备清单提示指定目标。 |
+| **`解绑 序号`** 或 **`解绑 设备MAC`** | **指定解绑（多设备）**：例如发送 `解绑 1`（或 `unbind 1`）或 `解绑 aa:bb:cc:dd:ee:ff`，精准解除本人名下对应设备的绑定关系以释放配额（仅允许操作本人微信号绑定的设备）。 |
 
 ### 6.2 切换 ESP32 连接自建后端的 3 种方法
 
