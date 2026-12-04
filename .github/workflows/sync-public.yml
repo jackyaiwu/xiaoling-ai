@@ -22,6 +22,7 @@ jobs:
   safety-check:
     if: vars.PUBLIC_SYNC_REPO != '' || vars.GITEE_SYNC_REPO != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout target revision full history
         uses: actions/checkout@v4
@@ -63,6 +64,7 @@ jobs:
     needs: safety-check
     if: vars.PUBLIC_SYNC_REPO != '' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout public-main full history
         uses: actions/checkout@v4
@@ -74,6 +76,7 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.PUBLIC_SYNC_SSH_KEY }}
           TARGET_REPO: ${{ vars.PUBLIC_SYNC_REPO }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3
         run: |
           set -euo pipefail
           if [ -z "$SSH_PRIVATE_KEY" ]; then
@@ -85,7 +88,6 @@ jobs:
           chmod 700 ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
 
           git remote add public-target "git@github.com:${TARGET_REPO}.git"
           git push public-target HEAD:refs/heads/main
@@ -101,6 +103,7 @@ jobs:
     needs: safety-check
     if: vars.GITEE_SYNC_REPO != '' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout public-main full history
         uses: actions/checkout@v4
@@ -112,6 +115,7 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.GITEE_SYNC_SSH_KEY }}
           TARGET_REPO: ${{ vars.GITEE_SYNC_REPO }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3
         run: |
           set -euo pipefail
           if [ -z "$SSH_PRIVATE_KEY" ]; then
@@ -123,17 +127,21 @@ jobs:
           chmod 700 ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -t ed25519 gitee.com >> ~/.ssh/known_hosts 2>/dev/null
 
-          git remote add gitee-target "git@gitee.com:${TARGET_REPO}.git"
+          git remote add gitee-443 "ssh://git@ssh.gitee.com:443/${TARGET_REPO}.git"
+          git remote add gitee-22 "git@gitee.com:${TARGET_REPO}.git"
 
           push_with_retry() {
             local refspec="$1"
             for attempt in 1 2 3; do
-              if git push gitee-target "$refspec"; then
+              echo "Pushing $refspec via ssh.gitee.com:443 (attempt $attempt)..."
+              if git push --progress gitee-443 "$refspec"; then
                 return 0
               fi
-              echo "Attempt $attempt failed for $refspec, retrying in 5s..."
+              echo "Port 443 failed, falling back to gitee.com:22 (attempt $attempt)..."
+              if git push --progress gitee-22 "$refspec"; then
+                return 0
+              fi
               sleep 5
             done
             return 1
