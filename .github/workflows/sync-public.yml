@@ -103,7 +103,7 @@ jobs:
     needs: safety-check
     if: vars.GITEE_SYNC_REPO != '' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - name: Checkout public-main full history
         uses: actions/checkout@v4
