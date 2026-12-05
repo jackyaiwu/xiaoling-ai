@@ -11,15 +11,46 @@
 
 **XiaoLing (AI小灵)** is an enterprise-ready, open-source full-stack monorepo for **full-duplex streaming voice AI hardware interaction, ESP32 embedded firmware, and a centralized hardware admin console with a built-in browser-based ESP32 protocol simulator (Playground)**.
 
+<p align="center">
+  <img src="./docs/assets/xiaoling_emotions_animated.gif" alt="XiaoLing Muse Cyber Soul - Zero-Asset Procedural Pixel Avatar (10 Emotions)" width="660" />
+  <br/>
+  <sub>✨ <b>"XiaoLing" Muse Cyber Pixel Soul</b>: 0 KB External Image Assets · 20–30 FPS Pure C Mathematical Rasterization · Real-Time TTS Amplitude Lip-Sync · 10 Procedural Emotions & Particle FX</sub>
+</p>
+
 ---
 
 ## ✨ Key Highlights
 
 - **🎙️ Dual-Pipeline Full-Duplex Voice Gateway**: Natively supports seamless hot-switching between a **Cascade Pipeline (`VAD + ASR + LLM + TTS`)** and **End-to-End Speech-to-Speech (`S2S / Realtime`)** models. Streams 16kHz / 60ms Opus audio frames over WebSocket with hardware Acoustic Echo Cancellation (AEC) and instant natural barge-in (`abort`).
+- **👾 Muse Cyber Pixel Soul ("XiaoLing" Zero-Asset Procedural Avatar)**: Inspired by geek desktop cyber-pet aesthetics (Muse), the firmware replaces bulky static PNG/GIF sprites with a pure C mathematical rasterizer running at **20–30 FPS with 0 KB image assets**—driving full-body breathing kinematics, real-time TTS audio-envelope lip-sync, 10 expressive emotions, and dynamic particle effects.
 - **🧪 Pre-Flash Browser Protocol Simulator (`Playground/`)**: Built directly into `xiaoling-admin` using WebAssembly Opus codecs and in-browser Sherpa-ONNX keyword spotting. Verify OTA discovery, 6-digit pairing, full-duplex voice turns, emotion tags, and camera vision snapshots 1:1 in your browser before flashing physical ESP32 boards.
 - **📢 Embedded MQTT Proactive Notifications & Alerts**: Includes a built-in MQTT Broker (default port `2883`) in `xiaoling-server`, enabling external services to push queued voice broadcasts or high-priority interrupt alerts to online devices via `POST /dev/notify`.
 - **🧩 Cloud + On-Device Dual MCP Tool Orchestration**: Dynamically mount isolated cloud MCP servers per AI agent while directly invoking on-device MCP tools to control hardware volume, screen brightness, GPIOs, and device status.
 - **🛡️ Enterprise Multi-Modal Routing & RBAC Governance**: Powered by PostgreSQL (`xiaoling` schema with 20 core tables), UUIDv7 primary keys, dual authentication (password + Microsoft Entra ID Single-Tenant SSO), and fine-grained Casbin RBAC permissions with zero-downtime provider slot switching.
+
+---
+
+## 👾 Muse Cyber Soul: Zero-Asset Procedural Pixel Avatar
+
+Great voice AI hardware deserves more than a lifeless speaker box. **XiaoLing (AI小灵)** ships a custom-built, **Muse-inspired procedural pixel avatar engine** inside `xiaoling-esp32`—rendering the on-screen cyber companion **"XiaoLing" (`小灵`)** entirely from pure C geometric math functions onto a PSRAM backbuffer, without a single external PNG, JPG, or GIF asset:
+
+| ❤️ Joyful (`happy`) | 😭 Crying (`sad` / `cry`) | 😲 Startled (`surprised`) |
+| :---: | :---: | :---: |
+| <img src="./docs/assets/xiaoling_happy.gif" alt="XiaoLing Happy Pixel Avatar" width="140" /> | <img src="./docs/assets/xiaoling_cry.gif" alt="XiaoLing Crying Pixel Avatar" width="140" /> | <img src="./docs/assets/xiaoling_surprised.gif" alt="XiaoLing Surprised Pixel Avatar" width="140" /> |
+| Crescent smiling eyes · Lion-dance hops<br/>Floating pink heart particles | Cascading crystal tears · Hand-wiping sobs<br/>Trembling vocal lip-sync | 1.35x perked ears · O-shaped gasp<br/>Golden starburst aura |
+
+- **🎭 Full 10-Emotion Micro-Expression Suite**: Beyond the close-ups above, the engine natively renders `neutral` (calm breathing), `relaxed` (warm smile), `fearful` (😨 36 Hz shivering arms + dilated pupils), `angry` (💢 fierce brows + hands-on-hips flame particles), `shy` (🌸 peach blush + bashful face-cover), and `disgusted` (🤢 squinting side-lean push-away)—reacting in real time to lowercase emotion tags streamed over `/dev/ws`.
+- **🔄 4-Stage Interaction Lifecycle Lock**: `Idle` (sine-wave chest breathing + natural random blinking) ➔ `Listening` (perked ears + acoustic pulse rings) ➔ `Thinking` (stargazing + orbiting golden particles) ➔ `Speaking` (real-time TTS amplitude lip-sync blended with emotional kinematics).
+
+| Dimension | Traditional Static Sprites / Prebaked GIFs | XiaoLing Muse Procedural Pixel Engine |
+| :--- | :--- | :--- |
+| **Facial Liveness & Lip-Sync** | Fixed frame loops; mouth out of sync with speech | **Real-time TTS audio envelope lip-sync** + organic random blinking |
+| **Emotional Expressiveness** | Abrupt image swaps with flat visuals | **10 procedural micro-expressions + live particle FX** (hearts, tears, flames, stars) |
+| **Body Kinematics** | Static torso or face-only swaps | **Full-body pixel kinematics** (breathing, joyful hops, wiping tears, shivering, akimbo) |
+| **Lifecycle Awareness** | Relies on tiny status-bar text labels | **Full-screen `Idle ➔ Listening ➔ Thinking ➔ Speaking` visual state transitions** |
+| **Flash Footprint & FPS** | Hundreds of KB to several MB in Flash; prone to frame drops | **`0 KB` external image assets · Smooth `20–30 FPS` pure C rasterization** |
+
+> 🔍 **Source Code & Architecture Deep Dive**: Explore the pure C procedural rasterizer in [`xiaoling-esp32/main/display/avatar/avatar_pixel.c`](./xiaoling-esp32/main/display/avatar/avatar_pixel.c) and the state-machine / custom emotion developer guide in [`xiaoling-esp32/docs/avatar-system-guide.md`](./xiaoling-esp32/docs/avatar-system-guide.md).
 
 ---
 

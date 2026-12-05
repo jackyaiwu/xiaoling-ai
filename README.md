@@ -11,15 +11,46 @@
 
 **XiaoLing（AI小灵）** 是一套专注于 **全双工流式语音大模型交互、ESP32 嵌入式硬件固件、以及企业级管理控制台（内置烧录前 ESP32 全协议 Web 仿真演练场）** 的软硬一体全栈开源系统（Monorepo）。
 
+<p align="center">
+  <img src="./docs/assets/xiaoling_emotions_animated.gif" alt="AI小灵 Muse 零贴图动态像素灵魂 10 种情绪实机渲染" width="660" />
+  <br/>
+  <sub>✨ <b>「小灵」Muse 赛博像素灵魂</b>：0 外部贴图占用 · 纯 C 语言 20~30 FPS 实时数学光栅渲染 · TTS 振幅实时对口型 · 10 种全息微表情与粒子特效</sub>
+</p>
+
 ---
 
 ## ✨ 核心特性 (Key Highlights)
 
 - **🎙️ 双管道全双工实时语音网关**：原生支持 **级联管道（VAD + ASR + LLM + TTS）** 与 **端到端实时语音模型（S2S / Realtime）** 双模式无缝切换，基于 16kHz / 60ms Opus 帧流式传输与硬件级 AEC 回声消除实现随时自然打断（`abort`）。
+- **👾 Muse 赛博像素灵魂「小灵」（Zero-Asset Procedural Avatar）**：致敬极客桌宠 Muse 像素美学，摒弃占满 Flash 的静态贴图与预置视频，端侧采用纯 C 语言数学几何光栅引擎以 **0 KB 图片资产占用、20~30 FPS** 实时驱动「小灵」全身呼吸律动、TTS 语音包络实时对口型、10 种全息情绪微动作与交互粒子特效。
 - **🧪 免烧录浏览器全协议仿真演练场**：`xiaoling-admin` 内置 `Playground/` 硬件仿真器，利用 WebAssembly Opus 编解码与 Sherpa-ONNX 浏览器离线唤醒，在刷写物理板卡前即可 1:1 验证 OTA 发现、6 位码配对、全双工对话、情绪反馈与摄像头视觉抓拍。
 - **📢 内嵌 MQTT 主动通知与插播告警**：服务端内置 MQTT Broker（默认端口 `2883`），支持外部业务系统通过 `POST /dev/notify` 向指定在线硬件下发普通排队播报或紧急打断告警。
 - **🧩 云端 + 设备端双 MCP 工具编排**：支持按智能体动态隔离挂载云端 MCP 服务，同时支持通过硬件端 MCP 协议直接控制设备音量、屏幕亮度、GPIO 外设与状态查询。
 - **🛡️ 企业级多模态调度与权限治理**：基于 PostgreSQL（独立 `xiaoling` Schema 共 20 张核心表）、UUIDv7 主键体系、密码/Microsoft Entra ID SSO 双认证及 Casbin RBAC 细粒度接口权限控制，支持管理后台可视化热切换各槽位模型服务商。
+
+---
+
+## 👾 Muse 赛博灵魂：零贴图动态像素表情引擎
+
+真正好玩的 AI 语音硬件不该只是一个冷冰冰的“会说话喇叭”。**AI小灵** 在 `xiaoling-esp32` 固件层自研了致敬 **Muse 赛博像素美学** 的全栈过程化像素角色引擎——屏幕上的数字生命 **「小灵」** 不依赖任何一张外部 PNG/GIF 图片资源，全部由 ESP32-S3 通过纯 C 语言数学几何函数在 PSRAM 画布上实时光栅化生成：
+
+| ❤️ 欢跃 (`happy`) | 😭 哭泣 (`sad` / `cry`) | 😲 惊讶 (`surprised`) |
+| :---: | :---: | :---: |
+| <img src="./docs/assets/xiaoling_happy.gif" alt="小灵欢跃动态像素表情" width="140" /> | <img src="./docs/assets/xiaoling_cry.gif" alt="小灵哭泣动态像素表情" width="140" /> | <img src="./docs/assets/xiaoling_surprised.gif" alt="小灵惊讶动态像素表情" width="140" /> |
+| 弯月笑眼 · 醒狮雀跃小跳步<br/>粉红爱心粒子飘升 | 晶蓝瀑布流泪 · 双手抹泪抽噎<br/>哭腔颤音动态口型 | 木棉耳受惊竖起 1.35x · O 型张口<br/>耀金星芒光晕迸发 |
+
+- **🎭 全谱系 10 种全息情绪联动**：除上方特写外，还原生内置 `neutral`（平静呼吸）、`relaxed`（惬意微笑）、`fearful`（😨 36Hz 抱胸高频发抖 + 瞳孔骤缩）、`angry`（💢 倒三角怒目 + 双手叉腰怒火升腾）、`shy`（🌸 蜜桃腮红 + 捂脸扭捏）、`disgusted`（🤢 半眯嫌弃眼 + 侧身推挡）等完整情绪集，与 `/dev/ws` 下发的情绪信令毫秒级同步切换。
+- **🔄 四态交互生命周期锁**：`Idle 待机`（正弦波胸腔微呼吸 + 随机自然眨眼）➔ `Listening 聆听`（双耳机警竖起 + 声波脉冲环）➔ `Thinking 思考`（仰望星空 + 耀金粒子环绕飞旋）➔ `Speaking 播报`（TTS 音频振幅实时驱动口型开合 + 情绪动作融合演绎）。
+
+| 对比维度 | 传统静态贴图 / 预置 GIF 方案 | AI小灵 Muse 纯数学像素引擎 |
+| :--- | :--- | :--- |
+| **面部灵动感与对口型** | 固定帧机械循环，嘴型与语音节奏脱节 | **TTS 实时音频振幅驱动口型开合** + 随机自然眨眼律动 |
+| **情绪表现力** | 单调贴图硬切，缺乏细节张力 | **10 种全息微表情 + 实时物理粒子系统**（爱心/泪瀑/怒火/星芒） |
+| **肢体微动作** | 仅局部换脸或静止立绘 | **全身骨骼级像素微动作**（呼吸起伏、雀跃跳步、抹泪、抱胸发抖、叉腰） |
+| **系统状态流转** | 仅靠状态栏文字提示当前环节 | **`Idle ➔ Listening ➔ Thinking ➔ Speaking` 全屏沉浸式视觉反馈** |
+| **Flash 贴图占用与帧率** | 占用数百 KB ~ 数 MB Flash，解码易掉帧 | **`0 KB` 外部贴图占用 · 纯 C 数学光栅稳定 `20~30 FPS`** |
+
+> 🔍 **源码与架构揭秘**：核心纯 C 光栅化渲染引擎详见 [`xiaoling-esp32/main/display/avatar/avatar_pixel.c`](./xiaoling-esp32/main/display/avatar/avatar_pixel.c)，角色状态机与自定义表情开发指南详见 [`xiaoling-esp32/docs/avatar-system-guide.md`](./xiaoling-esp32/docs/avatar-system-guide.md)。
 
 ---
 
