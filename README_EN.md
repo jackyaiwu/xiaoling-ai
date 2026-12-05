@@ -22,7 +22,7 @@
 ## ✨ Key Highlights
 
 - **🎙️ Dual-Pipeline Full-Duplex Voice Gateway**: Natively supports seamless hot-switching between a **Cascade Pipeline (`VAD + ASR + LLM + TTS`)** and **End-to-End Speech-to-Speech (`S2S / Realtime`)** models. Streams 16kHz / 60ms Opus audio frames over WebSocket with hardware Acoustic Echo Cancellation (AEC) and instant natural barge-in (`abort`).
-- **👾 Muse Cyber Pixel Soul ("XiaoLing" Zero-Asset Procedural Avatar)**: Inspired by geek desktop cyber-pet aesthetics (Muse), the firmware replaces bulky static PNG/GIF sprites with a pure C mathematical rasterizer running at **20–30 FPS with 0 KB image assets**—driving full-body breathing kinematics, real-time TTS audio-envelope lip-sync, 10 expressive emotions, and dynamic particle effects.
+- **👾 Muse Cyber Pixel Soul ("XiaoLing")**: Pure C mathematical rasterizer ([`avatar_pixel.c`](./xiaoling-esp32/main/display/avatar/avatar_pixel.c) · [Avatar System Guide](./xiaoling-esp32/docs/avatar-system-guide.md)) running at **20–30 FPS with 0 KB external image assets**—driving full-body breathing kinematics, real-time TTS lip-sync, and 10 procedural emotions.
 - **🧪 Pre-Flash Browser Protocol Simulator (`Playground/`)**: Built directly into `xiaoling-admin` using WebAssembly Opus codecs and in-browser Sherpa-ONNX keyword spotting. Verify OTA discovery, 6-digit pairing, full-duplex voice turns, emotion tags, and camera vision snapshots 1:1 in your browser before flashing physical ESP32 boards.
 - **📢 Embedded MQTT Proactive Notifications & Alerts**: Includes a built-in MQTT Broker (default port `2883`) in `xiaoling-server`, enabling external services to push queued voice broadcasts or high-priority interrupt alerts to online devices via `POST /dev/notify`.
 - **🧩 Cloud + On-Device Dual MCP Tool Orchestration**: Dynamically mount isolated cloud MCP servers per AI agent while directly invoking on-device MCP tools to control hardware volume, screen brightness, GPIOs, and device status.
@@ -30,162 +30,43 @@
 
 ---
 
-## 👾 Muse Cyber Soul: Zero-Asset Procedural Pixel Avatar
+## 🚀 Quickstart: 1-Minute Zero-Build Web Flashing (Hardware Beginners)
 
-Great voice AI hardware deserves more than a lifeless speaker box. **XiaoLing (AI小灵)** ships a custom-built, **Muse-inspired procedural pixel avatar engine** inside `xiaoling-esp32`—rendering the on-screen cyber companion **"XiaoLing" (`小灵`)** entirely from pure C geometric math functions onto a PSRAM backbuffer, without a single external PNG, JPG, or GIF asset:
+No backend server or 5 GB ESP-IDF toolchain required—get your ESP32 board talking in 4 steps:
 
-- **🎭 Full 10-Emotion Micro-Expression Suite**: Natively renders `happy` (❤️ crescent smiling eyes + lion-dance hops + floating pink hearts), `sad` / `cry` (😭 cascading crystal tears + hand-wiping sobs), `surprised` (😲 1.35x perked ears + golden starburst aura), `neutral` (calm breathing), `relaxed` (warm smile), `fearful` (😨 36 Hz shivering arms + dilated pupils), `angry` (💢 fierce brows + hands-on-hips flame particles), `shy` (🌸 peach blush + bashful face-cover), and `disgusted` (🤢 squinting side-lean push-away)—reacting in real time to lowercase emotion tags streamed over `/dev/ws`.
-- **🔄 4-Stage Interaction Lifecycle Lock**: `Idle` (sine-wave chest breathing + natural random blinking) ➔ `Listening` (perked ears + acoustic pulse rings) ➔ `Thinking` (stargazing + orbiting golden particles) ➔ `Speaking` (real-time TTS amplitude lip-sync blended with emotional kinematics).
+1. **Download Prebuilt Firmware**: Grab the `.zip` package for your board from **[GitHub Releases](https://github.com/jackyaiwu/xiaoling-ai/releases)** or **[Gitee Releases](https://gitee.com/jackyaiwu/xiaoling-ai/releases)** and extract the single `merged-binary.bin`:
+   - `v1.0.2_espressif-esp-box-3.zip`: **Espressif ESP32-S3-BOX-3** (hardware AEC + 320×240 LCD)
+   - `v1.0.2_bread-compact-wifi-lcd-240x240.zip`: **ESP32-S3 Breadboard + ST7789 240×240 LCD**
+   - `v1.0.2_bread-compact-wifi-s3cam-240x320.zip`: **ESP32-S3 Breadboard + Camera + ST7789 240×320 LCD**
+2. **Flash Directly in Your Browser**: Open **[Espressif Web ESPTool](https://espressif.github.io/esptool-js/)** in Chrome / Edge ➔ connect your board via USB and click **Connect** ➔ set **Flash Address to `0x0`**, pick `merged-binary.bin`, and click **Program**.
+3. **Provision Wi-Fi**: Reset the board, connect your phone to the `Xiaoling-XXXX` Wi-Fi hotspot, and configure Wi-Fi (connects to the public demo gateway out of the box, or enter your own self-hosted `/dev/ota` URL).
+4. **Activate via WeChat**: Scan the **`AI杰克号` Official WeChat** QR code below (WeChat ID: `jackyxywu`) and send the **6-digit pairing code** spoken/displayed by the board (valid for 10 minutes) to unlock voice chat immediately. Send **`status`** to list bound devices or **`unbind`** (`unbind 1` / `unbind <device_mac>`) to release slots anytime.
 
-| Dimension | Traditional Static Sprites / Prebaked GIFs | XiaoLing Muse Procedural Pixel Engine |
-| :--- | :--- | :--- |
-| **Facial Liveness & Lip-Sync** | Fixed frame loops; mouth out of sync with speech | **Real-time TTS audio envelope lip-sync** + organic random blinking |
-| **Emotional Expressiveness** | Abrupt image swaps with flat visuals | **10 procedural micro-expressions + live particle FX** (hearts, tears, flames, stars) |
-| **Body Kinematics** | Static torso or face-only swaps | **Full-body pixel kinematics** (breathing, joyful hops, wiping tears, shivering, akimbo) |
-| **Lifecycle Awareness** | Relies on tiny status-bar text labels | **Full-screen `Idle ➔ Listening ➔ Thinking ➔ Speaking` visual state transitions** |
-| **Flash Footprint & FPS** | Hundreds of KB to several MB in Flash; prone to frame drops | **`0 KB` external image assets · Smooth `20–30 FPS` pure C rasterization** |
+<a id="wechat-official-account"></a>
 
-> 🔍 **Source Code & Architecture Deep Dive**: Explore the pure C procedural rasterizer in [`xiaoling-esp32/main/display/avatar/avatar_pixel.c`](./xiaoling-esp32/main/display/avatar/avatar_pixel.c) and the state-machine / custom emotion developer guide in [`xiaoling-esp32/docs/avatar-system-guide.md`](./xiaoling-esp32/docs/avatar-system-guide.md).
+| 📲 Official WeChat (`AI杰克号`) — Activation & Management | 🎬 WeChat Channels (`AI杰克号`) — Live Video Demo |
+| :---: | :---: |
+| <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="WeChat Official Account AI杰克号 QR Code" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="WeChat Channels AI杰克号 QR Code" /> |
+| Scan to follow & send **6-digit code** to activate<br/>Send `status` / `unbind` to manage boards | **Want to hear the real-world voice & barge-in demo?**<br/>Scan in WeChat to watch live dual-hardware videos |
+
+> 🛠️ **Want to self-host the full stack, deploy via Docker Compose, or build from source?**  
+> See **[Self-Hosting Quickstart Guide](./docs/QUICKSTART_SELF_HOSTING_EN.md)** (Git clone, Docker Compose & local source commands) and the **[Full-Stack Setup & Configuration Guide](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)**.
 
 ---
 
 ## 🏛 Subsystem Matrix
 
-The monorepo consists of **3 core subsystems** working together as an end-to-end hardware-software voice AI closed loop:
-
-```text
-                                  +-------------------------------------------------+
-                                  |                    XiaoLing                      |
-                                  |   Full-Duplex Voice AI Smart Hardware Platform   |
-                                  +-------------------------------------------------+
-                                                           |
-               +-------------------------------------------+-------------------------------------------+
-               |                                           |                                           |
-               v                                           v                                           v
-  1. xiaoling-server                           2. xiaoling-admin                            3. xiaoling-esp32
-  (Full-Duplex Voice Gateway Backend)          (Admin Console & Web ESP32 Simulator)        (ESP32 Embedded C/C++ Firmware)
-```
-
-| Directory | Tech Stack | Core Responsibilities | Status |
+| Subsystem | Tech Stack | Core Responsibilities | Status |
 | :--- | :--- | :--- | :--- |
-| [**`xiaoling-server/`**](./xiaoling-server) | Python 3.10+ / FastAPI / PostgreSQL (`xiaoling` 20 tables) / amqtt | **Full-Duplex Smart Hardware Voice Gateway** (default HTTP/WS port `8010` + MQTT `2883`). Handles `/dev/ws` 60ms Opus dual pipelines (Cascade + S2S), `/dev/ota` discovery, 6-digit device activation, `/dev/vision` multimodal analysis, and embedded MQTT notifications. | **[Active Core]** |
-| [**`xiaoling-admin/`**](./xiaoling-admin) | React 19 / Vite 6 / TypeScript / WASM Opus / Sherpa-ONNX | **Hardware Admin Console & ESP32 Web Playground** (default port `8019`). Provides device pairing radar, multi-slot AI provider & agent management, MQTT notification governance, RBAC permissions, and browser-based `Playground/` hardware simulation. | **[Active Core]** |
-| [**`xiaoling-esp32/`**](./xiaoling-esp32) | C/C++ / ESP-IDF v6.1 / FreeRTOS / LVGL 9.5 | **ESP32 Embedded Hardware Firmware** (evolved from `78/xiaozhi-esp32`). Primary reference board: **ESP32-S3-BOX-3**. Handles hardware AEC, offline wake-word detection, LVGL pixel avatar/emotion rendering, mic capture, speaker playback, and on-device MCP tools. | **[Active Core]** |
-
----
-
-## 📡 Core Protocol Endpoints
-
-`xiaoling-server` (default port `8010` + MQTT `2883`) exposes standardized endpoints:
-
-- **WebSocket Full-Duplex Voice Channel**: `/dev/ws` (bidirectional 16kHz / 60ms Opus audio frames + JSON signaling & barge-in control)
-- **OTA Discovery & 6-Digit Activation**: `POST /dev/ota`, `POST /dev/ota/activate`, `GET /dev/ota/download/{filename}`
-- **Multimodal Vision Analysis**: `POST /dev/vision`
-- **Proactive Notifications & MQTT**: `POST /dev/notify`, `GET /pbl/notify/{filename}`, and MQTT topic `devices/p2p/{mac}`
-- **Admin Auth & Governance**: `/pbl/auth/*` (Password & Microsoft Entra ID SSO), `/usr/*`, `/adm/*`, `GET /pbl/health`
-
----
-
-## 🚀 Quickstart & Setup
-
-> 📖 **For complete self-hosting instructions, required secrets, local offline model weights, Microsoft Entra ID SSO, and physical ESP32 LAN/WAN connection setup, read:**
-> 👉 **[Full-Stack Setup & Configuration Guide (English)](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)** | **[《全栈部署与配置指南（中文）》](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)**
-
-### ⚡ 1-Minute Prebuilt Firmware Flash (No ESP-IDF Required)
-
-Want to try XiaoLing on your ESP32 board right away without installing the 5 GB ESP-IDF toolchain? Download a prebuilt all-in-one firmware zip (~`2.4 MB`, works with both the official demo gateway and your own self-hosted backend via Wi-Fi captive portal):
-
-- 📥 **Download Prebuilt Firmware**: **[GitHub Releases](https://github.com/jackyaiwu/xiaoling-ai/releases)** | **[Gitee Releases (China Mirror)](https://gitee.com/jackyaiwu/xiaoling-ai/releases)**
-  - `v1.0.2_espressif-esp-box-3.zip` — **Espressif ESP32-S3-BOX-3** (Hardware AEC + 320×240 LCD)
-  - `v1.0.2_bread-compact-wifi-lcd-240x240.zip` — **ESP32-S3 Breadboard + ST7789 240×240 LCD**
-  - `v1.0.2_bread-compact-wifi-s3cam-240x320.zip` — **ESP32-S3 Breadboard + Camera + ST7789 240×320 LCD**
-- 🔥 **Flash in 3 Steps from Your Browser**:
-  1. Download the `.zip` matching your board and extract `merged-binary.bin`;
-  2. Open **[Espressif Web ESPTool](https://espressif.github.io/esptool-js/)** in Chrome or Edge, plug in your board via USB, and click **Connect**;
-  3. Set **Flash Address** to **`0x0`**, select `merged-binary.bin`, and click **Program**. After flashing, press Reset, connect to the `Xiaoling-XXXX` Wi-Fi hotspot to configure Wi-Fi (and optionally enter your self-hosted `/dev/ota` URL under Advanced Settings).
-
-### 0. Clone the Repository (GitHub & Gitee Mirrors)
-
-```bash
-# Option A: Clone from GitHub (Global)
-git clone https://github.com/jackyaiwu/xiaoling-ai.git
-
-# Option B: Clone from Gitee (High-speed mirror for Mainland China)
-git clone https://gitee.com/jackyaiwu/xiaoling-ai.git
-
-cd xiaoling-ai
-```
-
-### Option 1: One-Command Docker Compose Startup (Recommended)
-
-Automatically launches `PostgreSQL 16` (initializes all 20 tables and baseline seed data on first boot), `xiaoling-server`, and `xiaoling-admin`:
-
-```bash
-cp .env.example .env          # Customize secrets; replace localhost with your host LAN IP when connecting physical ESP32 boards
-docker compose up -d --build
-```
-
-Once running, open `http://localhost:8019` in your browser (default initial super-admin: `admin@example.com` / password: `123456` — **please change this password immediately upon first login**).
-
-### Option 2: Run Subsystems Manually from Source
-
-#### 1. Initialize PostgreSQL & Start Voice Gateway (`xiaoling-server`)
-
-```bash
-# 1) Initialize PostgreSQL 15+ schema and baseline seed data (assuming user 'xiaoling' and database 'xiaoling' exist)
-PGPASSWORD=<your_db_password> psql -h 127.0.0.1 -p 5432 -U xiaoling -d xiaoling -f xiaoling-server/db/full/full_01_DDL.sql
-PGPASSWORD=<your_db_password> psql -h 127.0.0.1 -p 5432 -U xiaoling -d xiaoling -f xiaoling-server/db/full/full_02_Seed_local.sql
-
-# 2) Configure local secrets and start the voice gateway (HTTP/WS :8010 + MQTT :2883)
-cd xiaoling-server
-cp config/secrets.env.example config/secrets.local.env   # Fill in DB password and >=32-char secrets
-uv sync
-uv run python main.py
-```
-
-#### 2. Start Hardware Admin Console & Web Simulator (`xiaoling-admin`)
-
-```bash
-cd xiaoling-admin
-cp .env.example .env
-npm install
-npm run dev
-```
-
-#### 3. Build & Flash ESP32 Firmware (`xiaoling-esp32`)
-
-```bash
-cd xiaoling-esp32
-python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3 --zip
-```
-
-> By default, the firmware supports an out-of-the-box cloud demo gateway. To point your ESP32 board to your self-hosted backend (via captive Wi-Fi portal, board `config.json`, or `idf.py menuconfig`) and avoid `localhost` WebSocket pitfalls, see **[Section 6 of the Setup & Configuration Guide](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md#6-esp32-firmware-build-wi-fi-provisioning--self-hosted-backend-switching-xiaoling-esp32)**.
-
----
-
-<a id="wechat-official-account"></a>
-
-## 📲 Community, Live Video Demo & Official WeChat (`AI杰克号`)
-
-Follow the author's official WeChat account **`AI杰克号`** (WeChat ID: `jackyxywu`) for **in-depth XiaoLing / ESP32 full-stack architecture tutorials, firmware release notes, and practical AI agent engineering guides**, watch **live audio hardware demos on WeChat Channels**, or join our **Feishu Developer Community Group**!
-
-| 📲 Official WeChat (`AI杰克号`) | 🎬 WeChat Channels (`AI杰克号`) | 💬 Feishu Developer Group |
-| :---: | :---: | :---: |
-| <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="WeChat Official Account AI杰克号 QR Code" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="WeChat Channels AI杰克号 QR Code" /> | <img src="./docs/assets/feishu_group_qrcode.png" width="160" alt="XiaoLing Feishu Developer Group QR Code" /> |
-| Scan in WeChat to follow **`AI杰克号`**<br/>Bind & manage demo ESP32 boards | Scan in WeChat for **live audio demos**<br/>Dual-hardware voice & barge-in tests | Scan in Feishu or **[Join via Link](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=910i7fe0-a1c7-4024-8c0b-0101dbdac5c4)**<br/>Tech Q&A, setup tips & PR collaboration |
-
-**🎁 Zero-Backend ESP32 Demo & Self-Service Device Commands**
-
-Want to test an ESP32 board before deploying your own server? Flash `xiaoling-esp32`, connect it to Wi-Fi, and send text messages (both English and Chinese commands are supported) to **`AI杰克号`** on WeChat to pair and manage your device:
-
-- **Activate Device**: Send the **6-digit pairing code** shown on the screen or spoken over the speaker (e.g., `123456`, valid for 10 minutes) to unlock and start voice chat instantly.
-- **Check Bound Devices**: Send **`status`** (or `状态`) to list your bound devices, board models, and remaining device quota.
-- **Unbind Device**: Send **`unbind`** (or `解绑`) when you have 1 bound device, or **`unbind 1`** / **`unbind <device_mac>`** when managing multiple devices.
+| [**`xiaoling-server/`**](./xiaoling-server) | Python 3.10+ / FastAPI / PostgreSQL (`xiaoling` 20 tables) / amqtt | **Full-Duplex Voice AI Hardware Gateway** (HTTP/WS `8010` + MQTT `2883`). Handles `/dev/ws` 60ms Opus dual pipelines (Cascade + S2S), OTA discovery, 6-digit pairing, vision analysis, and embedded MQTT proactive notifications. | **[Active Core]** |
+| [**`xiaoling-admin/`**](./xiaoling-admin) | React 19 / Vite 6 / TypeScript / WASM Opus / Sherpa-ONNX | **Hardware Admin Console & ESP32 Web Simulator** (default port `8019`). Manages device pairing radar, multi-modal provider & agent slot hot-switching, MQTT notifications, and the `Playground/` browser hardware simulator. | **[Active Core]** |
+| [**`xiaoling-esp32/`**](./xiaoling-esp32) | C/C++ / ESP-IDF v6.1 / FreeRTOS / LVGL 9.5 | **ESP32 Embedded Firmware** (evolved from `78/xiaozhi-esp32`). Primary target: **ESP32-S3-BOX-3**, providing hardware AEC, offline wake-word detection, procedural pixel avatar rendering, microphone capture, and speaker streaming. | **[Active Core]** |
 
 ---
 
 ## 📚 Documentation
 
+- **[Self-Hosting Quickstart (English)](./docs/QUICKSTART_SELF_HOSTING_EN.md)** / **[《自建全栈快速启动指南（中文）》](./docs/QUICKSTART_SELF_HOSTING.md)**: Git clone, one-command Docker Compose, and manual source startup commands.
 - **[Full-Stack Setup & Configuration Guide (English)](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)** / **[《全栈部署与配置指南（中文）》](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)**: PostgreSQL setup & password hardening, secret injection, `config.yaml` LAN/WAN endpoints, offline model weights (`storage/models/`), browser HTTPS Secure Context, Microsoft Entra ID SSO, and ESP32 self-hosted backend switching.
 - **[xiaoling-server](./xiaoling-server/README.md)** *(ZH)*: [Gateway Architecture & Routes](./xiaoling-server/README.md) · [Database Baseline & Migrations](./xiaoling-server/db/README.md)
 - **[xiaoling-admin](./xiaoling-admin/README.md)** *(ZH)*: [Admin Console & Web Playground Guide](./xiaoling-admin/README.md)
