@@ -28,6 +28,13 @@ export function clearStoredUser(): void {
   localStorage.removeItem(USER_INFO_KEY);
 }
 
+export interface AuthConfig {
+  password_enabled: boolean;
+  microsoft_enabled: boolean;
+  azure_tenant_id: string;
+  azure_client_id: string;
+}
+
 export interface UserProfile {
   id: string;
   email: string;
@@ -57,6 +64,13 @@ function persistLoginSession(data: LoginResponse): void {
 }
 
 export const authService = {
+  async getAuthConfig(): Promise<AuthConfig> {
+    return apiFetch<AuthConfig>("/pbl/auth/config", {
+      method: "GET",
+      auth: false,
+    });
+  },
+
   async loginWithPassword(
     email: string,
     password: string,

@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import PageMeta from "../../../components/common/PageMeta";
 import Alert from "../../../components/ui/alert/Alert";
@@ -9,7 +9,7 @@ import {
   getCurrentEnv,
   setCurrentEnv,
 } from "../../../config/envConfig";
-import { authService } from "../../../services/authService";
+import { AuthConfig, authService } from "../../../services/authService";
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -44,8 +44,29 @@ export default function SignInPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
+  const [isLoadingConfig, setIsLoadingConfig] = useState(true);
+  const [configError, setConfigError] = useState("");
   const currentProfile = ENV_PROFILES[currentEnv];
   const isBusy = isSubmitting || isRedirecting;
+
+  const loadAuthConfig = useCallback(async () => {
+    setIsLoadingConfig(true);
+    setConfigError("");
+    try {
+      const cfg = await authService.getAuthConfig();
+      setAuthConfig(cfg);
+    } catch (err: any) {
+      setAuthConfig(null);
+      setConfigError(err?.message || "无法获取服务端认证配置，请确认后端服务已启动");
+    } finally {
+      setIsLoadingConfig(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAuthConfig();
+  }, [currentEnv, loadAuthConfig]);
 
   const redirectTarget =
     (location.state as { from?: { pathname?: string; search?: string } } | null)
@@ -89,11 +110,11 @@ export default function SignInPage() {
     setErrorMessage("");
 
     try {
-      const tenantId = (import.meta.env.VITE_AZURE_TENANT_ID || "").trim();
-      const clientId = (import.meta.env.VITE_AZURE_CLIENT_ID || "").trim();
+      const tenantId = (authConfig?.azure_tenant_id || "").trim();
+      const clientId = (authConfig?.azure_client_id || "").trim();
       if (!tenantId || !clientId) {
         throw new Error(
-          "尚未配置 Microsoft Entra ID (请在环境变量中配置 VITE_AZURE_TENANT_ID 与 VITE_AZURE_CLIENT_ID)"
+          "尚未配置 Microsoft Entra ID（请在服务端 config.yaml 的 azure_auth 中配置 tenant_id 与 client_id）"
         );
       }
       const redirectUri = `${window.location.origin}/auth/callback`;
@@ -211,131 +232,170 @@ export default function SignInPage() {
             </div>
           )}
 
-          {/* Email + Password Login Form */}
-          <form onSubmit={handlePasswordLogin} className="space-y-4 text-left">
-            <div>
-              <label
-                htmlFor="signin-email"
-                className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5"
-              >
-                管理员邮箱
-              </label>
-              <input
-                id="signin-email"
-                type="email"
-                autoComplete="username"
-                required
-                disabled={isBusy}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/70 text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition disabled:opacity-50"
+          {isLoadingConfig ? (
+            <div className="py-8 space-y-3 animate-pulse">
+              <div className="h-10 rounded-xl bg-gray-100 dark:bg-gray-700/60" />
+              <div className="h-10 rounded-xl bg-gray-100 dark:bg-gray-700/60" />
+              <div className="h-11 rounded-xl bg-gray-200 dark:bg-gray-700" />
+            </div>
+          ) : configError || !authConfig ? (
+            <div className="space-y-4 text-left">
+              <Alert
+                variant="error"
+                title="认证配置加载失败"
+                message={configError || "未获取到有效的认证配置"}
               />
-            </div>
-
-            <div>
-              <label
-                htmlFor="signin-password"
-                className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5"
+              <button
+                type="button"
+                onClick={() => void loadAuthConfig()}
+                className="w-full py-2.5 px-4 rounded-xl border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition cursor-pointer"
               >
-                密码
-              </label>
-              <div className="relative">
-                <input
-                  id="signin-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  disabled={isBusy}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="请输入密码"
-                  className="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/70 text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition disabled:opacity-50"
-                />
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  disabled={isBusy}
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "隐藏密码" : "显示密码"}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition cursor-pointer disabled:opacity-50"
-                >
-                  {showPassword ? (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                重新加载
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Email + Password Login Form */}
+              {authConfig.password_enabled && (
+                <form onSubmit={handlePasswordLogin} className="space-y-4 text-left">
+                  <div>
+                    <label
+                      htmlFor="signin-email"
+                      className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5"
+                    >
+                      管理员邮箱
+                    </label>
+                    <input
+                      id="signin-email"
+                      type="email"
+                      autoComplete="username"
+                      required
+                      disabled={isBusy}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="admin@example.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/70 text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition disabled:opacity-50"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="signin-password"
+                      className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5"
+                    >
+                      密码
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="signin-password"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        required
+                        disabled={isBusy}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="请输入密码"
+                        className="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/70 text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition disabled:opacity-50"
                       />
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        disabled={isBusy}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "隐藏密码" : "显示密码"}
+                        className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition cursor-pointer disabled:opacity-50"
+                      >
+                        {showPassword ? (
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                            />
+                          </svg>
+                        ) : (
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isBusy}
+                    className="w-full py-3 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isSubmitting ? "正在登录..." : "账号密码登录"}
+                  </button>
+                </form>
+              )}
+
+              {/* Divider */}
+              {authConfig.password_enabled && authConfig.microsoft_enabled && (
+                <div className="relative my-5">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-200 dark:border-gray-700" />
+                  </div>
+                  <div className="relative flex justify-center text-xs">
+                    <span className="px-3 bg-white dark:bg-gray-800 text-gray-400 dark:text-gray-500">
+                      或使用企业单点登录
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Microsoft Entra ID SSO Login Button */}
+              {authConfig.microsoft_enabled && (
+                <div className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={handleMicrosoftLogin}
+                    disabled={isBusy}
+                    className={
+                      authConfig.password_enabled
+                        ? "w-full flex items-center justify-center gap-3.5 py-3 px-5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white hover:bg-gray-50 dark:bg-gray-750 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-100 font-semibold text-sm transition shadow-sm hover:shadow hover:border-gray-400 dark:hover:border-gray-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        : "w-full flex items-center justify-center gap-3.5 py-3.5 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    }
+                  >
+                    {/* Microsoft 4-Color Squares */}
+                    <svg className="w-5 h-5 shrink-0" viewBox="0 0 23 23">
+                      <rect x="1" y="1" width="10" height="10" fill="#f25022" />
+                      <rect x="12" y="1" width="10" height="10" fill="#7fba00" />
+                      <rect x="1" y="12" width="10" height="10" fill="#00a4ef" />
+                      <rect x="12" y="12" width="10" height="10" fill="#ffb900" />
                     </svg>
-                  ) : (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                      />
-                    </svg>
-                  )}
-                </button>
+                    <span>
+                      {isRedirecting
+                        ? "正在跳转 Microsoft 身份验证..."
+                        : "使用 Microsoft 账号登录 (Entra ID)"}
+                    </span>
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-8 pt-5 border-t border-gray-100 dark:border-gray-700/60 text-xs text-gray-400">
+                {authConfig.password_enabled && authConfig.microsoft_enabled
+                  ? "支持管理员邮箱密码登录与 Microsoft Entra ID 企业单点登录"
+                  : authConfig.microsoft_enabled
+                    ? "请使用企业 Microsoft Entra ID 账号单点登录"
+                    : "请使用管理员邮箱密码登录"}
               </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isBusy}
-              className="w-full py-3 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm transition shadow-sm hover:shadow cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? "正在登录..." : "账号密码登录"}
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative my-5">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200 dark:border-gray-700" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="px-3 bg-white dark:bg-gray-800 text-gray-400 dark:text-gray-500">
-                或使用企业单点登录
-              </span>
-            </div>
-          </div>
-
-          {/* Microsoft Entra ID SSO Login Button */}
-          <div className="space-y-4">
-            <button
-              type="button"
-              onClick={handleMicrosoftLogin}
-              disabled={isBusy}
-              className="w-full flex items-center justify-center gap-3.5 py-3 px-5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white hover:bg-gray-50 dark:bg-gray-750 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-100 font-semibold text-sm transition shadow-sm hover:shadow hover:border-gray-400 dark:hover:border-gray-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {/* Microsoft 4-Color Squares */}
-              <svg className="w-5 h-5 shrink-0" viewBox="0 0 23 23">
-                <rect x="1" y="1" width="10" height="10" fill="#f25022" />
-                <rect x="12" y="1" width="10" height="10" fill="#7fba00" />
-                <rect x="1" y="12" width="10" height="10" fill="#00a4ef" />
-                <rect x="12" y="12" width="10" height="10" fill="#ffb900" />
-              </svg>
-              <span>
-                {isRedirecting
-                  ? "正在跳转 Microsoft 身份验证..."
-                  : "使用 Microsoft 账号登录 (Entra ID)"}
-              </span>
-            </button>
-          </div>
-
-          <div className="mt-8 pt-5 border-t border-gray-100 dark:border-gray-700/60 text-xs text-gray-400">
-            支持管理员邮箱密码登录与 Microsoft Entra ID 企业单点登录
-          </div>
+            </>
+          )}
         </div>
       </div>
     </>
