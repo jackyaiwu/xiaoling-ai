@@ -34,12 +34,7 @@
 
 真正好玩的 AI 语音硬件不该只是一个冷冰冰的“会说话喇叭”。**AI小灵** 在 `xiaoling-esp32` 固件层自研了致敬 **Muse 赛博像素美学** 的全栈过程化像素角色引擎——屏幕上的数字生命 **「小灵」** 不依赖任何一张外部 PNG/GIF 图片资源，全部由 ESP32-S3 通过纯 C 语言数学几何函数在 PSRAM 画布上实时光栅化生成：
 
-| ❤️ 欢跃 (`happy`) | 😭 哭泣 (`sad` / `cry`) | 😲 惊讶 (`surprised`) |
-| :---: | :---: | :---: |
-| <img src="./docs/assets/xiaoling_happy.gif" alt="小灵欢跃动态像素表情" width="140" /> | <img src="./docs/assets/xiaoling_cry.gif" alt="小灵哭泣动态像素表情" width="140" /> | <img src="./docs/assets/xiaoling_surprised.gif" alt="小灵惊讶动态像素表情" width="140" /> |
-| 弯月笑眼 · 醒狮雀跃小跳步<br/>粉红爱心粒子飘升 | 晶蓝瀑布流泪 · 双手抹泪抽噎<br/>哭腔颤音动态口型 | 木棉耳受惊竖起 1.35x · O 型张口<br/>耀金星芒光晕迸发 |
-
-- **🎭 全谱系 10 种全息情绪联动**：除上方特写外，还原生内置 `neutral`（平静呼吸）、`relaxed`（惬意微笑）、`fearful`（😨 36Hz 抱胸高频发抖 + 瞳孔骤缩）、`angry`（💢 倒三角怒目 + 双手叉腰怒火升腾）、`shy`（🌸 蜜桃腮红 + 捂脸扭捏）、`disgusted`（🤢 半眯嫌弃眼 + 侧身推挡）等完整情绪集，与 `/dev/ws` 下发的情绪信令毫秒级同步切换。
+- **🎭 全谱系 10 种全息情绪联动**：原生内置 `happy`（❤️ 弯月笑眼 + 醒狮雀跃小跳步 + 粉红爱心粒子）、`sad` / `cry`（😭 晶蓝瀑布流泪 + 双手抹泪抽噎）、`surprised`（😲 木棉耳受惊竖起 1.35x + 耀金星芒光晕）、`neutral`（平静呼吸）、`relaxed`（惬意微笑）、`fearful`（😨 36Hz 抱胸高频发抖 + 瞳孔骤缩）、`angry`（💢 倒三角怒目 + 双手叉腰怒火升腾）、`shy`（🌸 蜜桃腮红 + 捂脸扭捏）、`disgusted`（🤢 半眯嫌弃眼 + 侧身推挡）等完整情绪集，与 `/dev/ws` 下发的情绪信令毫秒级同步切换。
 - **🔄 四态交互生命周期锁**：`Idle 待机`（正弦波胸腔微呼吸 + 随机自然眨眼）➔ `Listening 聆听`（双耳机警竖起 + 声波脉冲环）➔ `Thinking 思考`（仰望星空 + 耀金粒子环绕飞旋）➔ `Speaking 播报`（TTS 音频振幅实时驱动口型开合 + 情绪动作融合演绎）。
 
 | 对比维度 | 传统静态贴图 / 预置 GIF 方案 | AI小灵 Muse 纯数学像素引擎 |
@@ -172,27 +167,22 @@ python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3 --zip
 
 <a id="wechat-official-account"></a>
 
-## 📲 关注公众号与免部署真机体验 (Community & Official WeChat)
+## 📲 关注公众号、实机视频与技术交流群 (Community & Official WeChat)
 
-欢迎微信扫码关注作者公众号 **「AI杰克号」**（微信号：`jackyxywu`），获取 **AI小灵 / ESP32 软硬一体全栈实战连载、架构深度拆解、固件更新动态与更多自研 AI 工具**！
+欢迎微信扫码关注作者公众号 **「AI杰克号」**（微信号：`jackyxywu`），获取 **AI小灵 / ESP32 软硬一体全栈实战连载、架构深度拆解、固件更新动态与更多自研 AI 工具**；也可扫码观看**有声实机演示**或加入**飞书技术交流群**！
 
-<table>
-  <tr>
-    <td align="center" width="220">
-      <img src="./docs/assets/wechat_mp_qrcode.jpg" width="180" alt="AI杰克号微信公众号二维码" /><br/>
-      <sub>微信扫码关注 <b>「AI杰克号」</b></sub>
-    </td>
-    <td>
-      <b>🎁 硬件玩家免搭后端开箱体验 & 公众号自助设备管理</b><br/><br/>
-      若你手头已有 ESP32 开发板、想先体验语音交互再决定是否自建后端，刷入本仓固件配网后默认直连官方体验服，直接向 <b>「AI杰克号」</b> 公众号发消息即可自助管理设备：<br/>
-      <ul>
-        <li><b>绑定激活</b>：直接发送设备屏幕显示或语音播报的 <b>6 位数字验证码</b>（如 <code>123456</code>，10 分钟内有效），设备自动解锁进入对话态；</li>
-        <li><b>查看设备</b>：发送 <b><code>状态</code></b>（或 <code>我的设备</code> / <code>status</code>），查看当前微信号已绑设备列表、板卡型号与剩余配额；</li>
-        <li><b>自助解绑</b>：单台设备直接发送 <b><code>解绑</code></b>（或 <code>unbind</code>）；多台设备发送 <b><code>解绑 序号</code></b>（如 <code>解绑 1</code>）或 <b><code>解绑 设备MAC</code></b> 即可释放名额。</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+| 📲 微信公众号「AI杰克号」 | 🎬 微信视频号「AI杰克号」 | 💬 飞书开发者交流群 |
+| :---: | :---: | :---: |
+| <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="AI杰克号微信公众号二维码" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="AI杰克号微信视频号二维码" /> | <img src="./docs/assets/feishu_group_qrcode.png" width="160" alt="AI小灵飞书开发者交流群二维码" /> |
+| 微信扫码关注 **「AI杰克号」**<br/>发送 6 位码绑定 / 管理体验设备 | 微信扫码看 **有声实机演示**<br/>双硬件对话、打断与表情实测 | 飞书扫码或 **[点此链接进群](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=910i7fe0-a1c7-4024-8c0b-0101dbdac5c4)**<br/>技术讨论、部署避坑与 PR 共建 |
+
+**🎁 硬件玩家免搭后端开箱体验 & 公众号自助设备管理**
+
+若你手头已有 ESP32 开发板、想先体验语音交互再决定是否自建后端，刷入本仓固件配网后默认直连官方体验服，直接向 **「AI杰克号」** 公众号发消息即可自助管理设备：
+
+- **绑定激活**：直接发送设备屏幕显示或语音播报的 **6 位数字验证码**（如 `123456`，10 分钟内有效），设备自动解锁进入对话态；
+- **查看设备**：发送 **`状态`**（或 `我的设备` / `status`），查看当前微信号已绑设备列表、板卡型号与剩余配额；
+- **自助解绑**：单台设备直接发送 **`解绑`**（或 `unbind`）；多台设备发送 **`解绑 序号`**（如 `解绑 1`）或 **`解绑 设备MAC`** 即可释放名额。
 
 ---
 
@@ -201,7 +191,7 @@ python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3 --zip
 - **[全栈部署与配置指南（中文）](./docs/SETUP_AND_CONFIGURATION_GUIDE.md)** / **[Setup & Configuration Guide (EN)](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)**：PostgreSQL 建库与默认账号改密、机密注入、`config.yaml` 真机联调端点、本地离线模型权重放置、前端 HTTPS 安全上下文、Microsoft Entra ID SSO 与 ESP32 切换自建后端完整指引。
 - **[xiaoling-server (小灵智能硬件语音网关)](./xiaoling-server/README.md)**：[工程架构与路由说明](./xiaoling-server/README.md) · [数据库初始化规范](./xiaoling-server/db/README.md)
 - **[xiaoling-admin (小灵硬件管理台 & 仿真演练场)](./xiaoling-admin/README.md)**：[工程架构与启动说明](./xiaoling-admin/README.md)
-- **[xiaoling-esp32 (硬件前端固件)](./xiaoling-esp32/README.md)**：[固件工程说明](./xiaoling-esp32/README.md) · [硬件文档索引](./xiaoling-esp32/docs/README.md) · [赛博粤灵角色系统](./xiaoling-esp32/docs/avatar-system-guide.md) · [设备主动通知协议](./xiaoling-esp32/docs/notify.md) · [硬件 MCP 协议](./xiaoling-esp32/docs/mcp-protocol_zh.md)
+- **[xiaoling-esp32 (硬件前端固件)](./xiaoling-esp32/README.md)**：[固件工程说明](./xiaoling-esp32/README.md) · [硬件文档索引](./xiaoling-esp32/docs/README.md) · [赛博像素角色系统](./xiaoling-esp32/docs/avatar-system-guide.md) · [设备主动通知协议](./xiaoling-esp32/docs/notify.md) · [硬件 MCP 协议](./xiaoling-esp32/docs/mcp-protocol_zh.md)
 
 ---
 

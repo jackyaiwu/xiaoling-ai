@@ -34,12 +34,7 @@
 
 Great voice AI hardware deserves more than a lifeless speaker box. **XiaoLing (AI小灵)** ships a custom-built, **Muse-inspired procedural pixel avatar engine** inside `xiaoling-esp32`—rendering the on-screen cyber companion **"XiaoLing" (`小灵`)** entirely from pure C geometric math functions onto a PSRAM backbuffer, without a single external PNG, JPG, or GIF asset:
 
-| ❤️ Joyful (`happy`) | 😭 Crying (`sad` / `cry`) | 😲 Startled (`surprised`) |
-| :---: | :---: | :---: |
-| <img src="./docs/assets/xiaoling_happy.gif" alt="XiaoLing Happy Pixel Avatar" width="140" /> | <img src="./docs/assets/xiaoling_cry.gif" alt="XiaoLing Crying Pixel Avatar" width="140" /> | <img src="./docs/assets/xiaoling_surprised.gif" alt="XiaoLing Surprised Pixel Avatar" width="140" /> |
-| Crescent smiling eyes · Lion-dance hops<br/>Floating pink heart particles | Cascading crystal tears · Hand-wiping sobs<br/>Trembling vocal lip-sync | 1.35x perked ears · O-shaped gasp<br/>Golden starburst aura |
-
-- **🎭 Full 10-Emotion Micro-Expression Suite**: Beyond the close-ups above, the engine natively renders `neutral` (calm breathing), `relaxed` (warm smile), `fearful` (😨 36 Hz shivering arms + dilated pupils), `angry` (💢 fierce brows + hands-on-hips flame particles), `shy` (🌸 peach blush + bashful face-cover), and `disgusted` (🤢 squinting side-lean push-away)—reacting in real time to lowercase emotion tags streamed over `/dev/ws`.
+- **🎭 Full 10-Emotion Micro-Expression Suite**: Natively renders `happy` (❤️ crescent smiling eyes + lion-dance hops + floating pink hearts), `sad` / `cry` (😭 cascading crystal tears + hand-wiping sobs), `surprised` (😲 1.35x perked ears + golden starburst aura), `neutral` (calm breathing), `relaxed` (warm smile), `fearful` (😨 36 Hz shivering arms + dilated pupils), `angry` (💢 fierce brows + hands-on-hips flame particles), `shy` (🌸 peach blush + bashful face-cover), and `disgusted` (🤢 squinting side-lean push-away)—reacting in real time to lowercase emotion tags streamed over `/dev/ws`.
 - **🔄 4-Stage Interaction Lifecycle Lock**: `Idle` (sine-wave chest breathing + natural random blinking) ➔ `Listening` (perked ears + acoustic pulse rings) ➔ `Thinking` (stargazing + orbiting golden particles) ➔ `Speaking` (real-time TTS amplitude lip-sync blended with emotional kinematics).
 
 | Dimension | Traditional Static Sprites / Prebaked GIFs | XiaoLing Muse Procedural Pixel Engine |
@@ -170,27 +165,22 @@ python3 scripts/build.py espressif/esp32-s3-box-3 --name esp-box-3 --zip
 
 <a id="wechat-official-account"></a>
 
-## 📲 Community & Official WeChat Account (`AI杰克号`)
+## 📲 Community, Live Video Demo & Official WeChat (`AI杰克号`)
 
-Follow the author's official WeChat account **`AI杰克号`** (WeChat ID: `jackyxywu`) for **in-depth XiaoLing / ESP32 full-stack architecture tutorials, firmware release notes, and practical AI agent engineering guides**!
+Follow the author's official WeChat account **`AI杰克号`** (WeChat ID: `jackyxywu`) for **in-depth XiaoLing / ESP32 full-stack architecture tutorials, firmware release notes, and practical AI agent engineering guides**, watch **live audio hardware demos on WeChat Channels**, or join our **Feishu Developer Community Group**!
 
-<table>
-  <tr>
-    <td align="center" width="220">
-      <img src="./docs/assets/wechat_mp_qrcode.jpg" width="180" alt="WeChat Official Account AI杰克号 QR Code" /><br/>
-      <sub>Scan in WeChat to follow <b>AI杰克号</b></sub>
-    </td>
-    <td>
-      <b>🎁 Zero-Backend ESP32 Demo & Self-Service Device Commands</b><br/><br/>
-      Want to test an ESP32 board before deploying your own server? Flash <code>xiaoling-esp32</code>, connect it to Wi-Fi, and send text messages (both English and Chinese commands are supported) to <b>AI杰克号</b> on WeChat to pair and manage your device:<br/>
-      <ul>
-        <li><b>Activate Device</b>: Send the <b>6-digit pairing code</b> shown on the screen or spoken over the speaker (e.g., <code>123456</code>, valid for 10 minutes) to unlock and start voice chat instantly.</li>
-        <li><b>Check Bound Devices</b>: Send <b><code>status</code></b> (or <code>状态</code>) to list your bound devices, board models, and remaining device quota.</li>
-        <li><b>Unbind Device</b>: Send <b><code>unbind</code></b> (or <code>解绑</code>) when you have 1 bound device, or <b><code>unbind 1</code></b> / <b><code>unbind &lt;device_mac&gt;</code></b> when managing multiple devices.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+| 📲 Official WeChat (`AI杰克号`) | 🎬 WeChat Channels (`AI杰克号`) | 💬 Feishu Developer Group |
+| :---: | :---: | :---: |
+| <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="WeChat Official Account AI杰克号 QR Code" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="WeChat Channels AI杰克号 QR Code" /> | <img src="./docs/assets/feishu_group_qrcode.png" width="160" alt="XiaoLing Feishu Developer Group QR Code" /> |
+| Scan in WeChat to follow **`AI杰克号`**<br/>Bind & manage demo ESP32 boards | Scan in WeChat for **live audio demos**<br/>Dual-hardware voice & barge-in tests | Scan in Feishu or **[Join via Link](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=910i7fe0-a1c7-4024-8c0b-0101dbdac5c4)**<br/>Tech Q&A, setup tips & PR collaboration |
+
+**🎁 Zero-Backend ESP32 Demo & Self-Service Device Commands**
+
+Want to test an ESP32 board before deploying your own server? Flash `xiaoling-esp32`, connect it to Wi-Fi, and send text messages (both English and Chinese commands are supported) to **`AI杰克号`** on WeChat to pair and manage your device:
+
+- **Activate Device**: Send the **6-digit pairing code** shown on the screen or spoken over the speaker (e.g., `123456`, valid for 10 minutes) to unlock and start voice chat instantly.
+- **Check Bound Devices**: Send **`status`** (or `状态`) to list your bound devices, board models, and remaining device quota.
+- **Unbind Device**: Send **`unbind`** (or `解绑`) when you have 1 bound device, or **`unbind 1`** / **`unbind <device_mac>`** when managing multiple devices.
 
 ---
 
