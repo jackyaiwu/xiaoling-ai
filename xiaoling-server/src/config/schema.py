@@ -181,6 +181,20 @@ class AzureAuthConfig(BaseModel):
         return self
 
 
+class AuthConfig(BaseModel):
+    """管理台身份认证方式策略开关配置（至少需启用一种登录方式）"""
+    password_enabled: bool = True
+    microsoft_enabled: bool = True
+
+    @model_validator(mode="after")
+    def _validate_auth(self) -> AuthConfig:
+        if not self.password_enabled and not self.microsoft_enabled:
+            raise ValueError(
+                "启动校验失败：auth.password_enabled 与 auth.microsoft_enabled 不能同时为 false，至少需启用一种管理台登录方式！"
+            )
+        return self
+
+
 class MQTTConfig(BaseModel):
     """嵌入式与外部 MQTT 广播信令网关配置"""
     enabled: bool = False
@@ -477,6 +491,16 @@ class VoiceAIConfig(BaseModel):
             client_id="",
         )
     )
+    auth: AuthConfig = Field(default_factory=AuthConfig)
+
+    @model_validator(mode="after")
+    def _validate_auth_cross_rules(self) -> VoiceAIConfig:
+        if not self.auth.password_enabled and self.auth.microsoft_enabled:
+            if not str(self.azure_auth.tenant_id or "").strip() or not str(self.azure_auth.client_id or "").strip():
+                raise ValueError(
+                    "启动校验失败：已禁用邮箱密码登录 (auth.password_enabled=false)，但未配置 azure_auth.tenant_id 与 azure_auth.client_id！"
+                )
+        return self
 
     # 运行时 Agent 动态装配容器
     character: CharacterConfig = Field(default_factory=CharacterConfig)

@@ -216,6 +216,43 @@ class UserService:
     ) -> TokenResponse:
         platform = client_platform or "web"
 
+        auth_cfg = getattr(self.settings, "auth", None)
+        if req.provider == "password" and auth_cfg is not None and not auth_cfg.password_enabled:
+            req_email = getattr(req, "email", None)
+            logger.warning(
+                f"[UserAuth] 账号密码登录已禁用，拒绝请求: email={req_email}, ip={client_ip}"
+            )
+            await self.repo.record_auth_log(
+                action="LOGIN_FAILED",
+                status="FAILED",
+                email=str(req_email) if req_email else None,
+                provider="password",
+                client_platform=platform,
+                ip_address=client_ip,
+                user_agent=user_agent,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="当前环境已禁用账号密码登录，请使用 Microsoft Entra ID 登录",
+            )
+
+        if req.provider == "microsoft" and auth_cfg is not None and not auth_cfg.microsoft_enabled:
+            logger.warning(
+                f"[UserAuth] Microsoft Entra ID 登录已禁用，拒绝请求: ip={client_ip}"
+            )
+            await self.repo.record_auth_log(
+                action="LOGIN_FAILED",
+                status="FAILED",
+                provider="microsoft",
+                client_platform=platform,
+                ip_address=client_ip,
+                user_agent=user_agent,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="当前环境已禁用 Microsoft Entra ID 登录，请使用邮箱密码登录",
+            )
+
         strategy = self._strategies.get(req.provider)
         if not strategy:
             req_email = getattr(req, "email", None)

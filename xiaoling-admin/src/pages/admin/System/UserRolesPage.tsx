@@ -66,6 +66,7 @@ export default function UserRolesPage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [passwordLoginEnabled, setPasswordLoginEnabled] = useState(true);
 
   const currentAdminId = getStoredUser()?.id || "";
   const currentAdminEmail = authService.getCurrentUserEmail().toLowerCase();
@@ -107,6 +108,12 @@ export default function UserRolesPage() {
 
   useEffect(() => {
     fetchRoleNames();
+    authService
+      .getAuthConfig()
+      .then((cfg) => setPasswordLoginEnabled(cfg.password_enabled))
+      .catch(() => {
+        // 保持默认状态，不阻断用户列表查看
+      });
   }, [fetchRoleNames]);
 
   useEffect(() => {
@@ -315,13 +322,15 @@ export default function UserRolesPage() {
                 <option value="">全部</option>
               </select>
 
-              <button
-                type="button"
-                onClick={handleOpenCreateModal}
-                className="px-3.5 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-[12.5px] font-medium transition shrink-0 cursor-pointer shadow-xs"
-              >
-                + 新增
-              </button>
+              {passwordLoginEnabled && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateModal}
+                  className="px-3.5 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-[12.5px] font-medium transition shrink-0 cursor-pointer shadow-xs"
+                >
+                  + 新增
+                </button>
+              )}
             </div>
           </div>
 
@@ -393,13 +402,15 @@ export default function UserRolesPage() {
 
                           <TableCell className="whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
-                              <TableActionButton
-                                tone="primary"
-                                title="修改该用户的登录密码"
-                                onClick={() => handleOpenPasswordModal(u)}
-                              >
-                                密码
-                              </TableActionButton>
+                              {passwordLoginEnabled && (
+                                <TableActionButton
+                                  tone="primary"
+                                  title="修改该用户的登录密码"
+                                  onClick={() => handleOpenPasswordModal(u)}
+                                >
+                                  密码
+                                </TableActionButton>
+                              )}
 
                               {canToggleStatus && (
                                 <TableActionButton

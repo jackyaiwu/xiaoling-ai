@@ -97,3 +97,16 @@ class LogoutRequest(BaseModel):
     refresh_token: Optional[str] = Field(
         default=None, description="指定需要注销/撤回的 Refresh Token (可选)"
     )
+
+
+class AuthConfigResponse(BaseModel):
+    """管理台公开认证能力配置响应模型（无需鉴权）"""
+
+    password_enabled: bool = Field(..., description="是否启用管理员邮箱密码登录")
+    microsoft_enabled: bool = Field(..., description="是否启用 Microsoft Entra ID 企业 SSO 登录")
+    azure_tenant_id: str = Field(
+        default="", description="Microsoft Entra ID 租户 ID（未启用或未配置时为空）"
+    )
+    azure_client_id: str = Field(
+        default="", description="Microsoft Entra ID 应用 Client ID（未启用或未配置时为空）"
+    )

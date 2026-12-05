@@ -9,12 +9,13 @@ from __future__ import annotations
 from typing import Optional
 from fastapi import APIRouter, HTTPException, status
 
-from core.dependencies import ClientMetaDep
+from core.dependencies import ClientMetaDep, SettingsDep
 from core.schemas import ApiResponse
 from core.security.dependencies import AuthorizedUserDep, OptionalUserDep
 from core.security.rate_limit import SlidingWindowRateLimiter
 from features.user.dependencies import UserServiceDep
 from features.user.schemas import (
+    AuthConfigResponse,
     LoginRequest,
     LogoutRequest,
     RefreshTokenRequest,
@@ -32,6 +33,27 @@ _auth_ip_limiter = SlidingWindowRateLimiter(max_requests=40, window_seconds=60.0
 # ============================================================================
 # 1. 公开认证端点 (/pbl/auth/*)
 # ============================================================================
+@public_router.get(
+    "/config",
+    response_model=ApiResponse[AuthConfigResponse],
+    summary="获取管理台认证方式配置",
+    description="公开接口（无需鉴权），返回当前实例允许的管理台登录方式开关及 Microsoft Entra ID 非敏感客户端配置。",
+)
+async def get_auth_config(settings: SettingsDep):
+    password_enabled = bool(settings.auth.password_enabled)
+    microsoft_enabled = bool(settings.auth.microsoft_enabled)
+    tenant_id = str(settings.azure_auth.tenant_id or "").strip() if microsoft_enabled else ""
+    client_id = str(settings.azure_auth.client_id or "").strip() if microsoft_enabled else ""
+    return ApiResponse.ok(
+        data=AuthConfigResponse(
+            password_enabled=password_enabled,
+            microsoft_enabled=microsoft_enabled,
+            azure_tenant_id=tenant_id,
+            azure_client_id=client_id,
+        )
+    )
+
+
 @public_router.post(
     "/login",
     response_model=ApiResponse[TokenResponse],

@@ -109,3 +109,8 @@ azure_auth:
   redirect_uris:
     - "http://localhost:8019/auth/callback"
     - "http://127.0.0.1:8019/auth/callback"
+
+# 10. 管理台身份认证方式策略开关
+auth:
+  password_enabled: true               # 是否启用管理员邮箱密码登录（企业纯 SSO 部署可设为 false）
+  microsoft_enabled: true              # 是否启用 Microsoft Entra ID 企业 SSO 登录
