@@ -39,14 +39,14 @@
    - `v1.0.2_bread-compact-wifi-lcd-240x240.zip`：适配 **ESP32-S3 面包板 + ST7789 240×240 彩屏**
    - `v1.0.2_bread-compact-wifi-s3cam-240x320.zip`：适配 **ESP32-S3 面包板 + 摄像头 + ST7789 240×320 彩屏**
 2. **浏览器免装软件直刷**：使用 Chrome / Edge 打开 **[乐鑫官方网页烧录工具 (Web ESPTool)](https://espressif.github.io/esptool-js/)** ➔ USB 连接开发板点击 **Connect** ➔ **Flash Address 填入 `0x0`**，选择 `merged-binary.bin` 点击 **Program** 烧录。
-3. **手机热点配网**：烧录完成后按复位键重启，手机连接 `Xiaoling-XXXX` Wi-Fi 热点完成配网（默认直连官方体验服，亦可在配网页面填入自建后端 `/dev/ota` 地址）。
+3. **手机热点配网**：烧录完成后按复位键重启，手机连接 `Xiaoling-XXXX` Wi-Fi 热点完成配网（默认直连官方体验服务，亦可在配网页面填入自建后端 `/dev/ota` 地址）。
 4. **关注测试公众号发 6 位码激活**：微信扫码关注下方 **设备激活测试公众号**，直接发送设备屏幕显示或语音播报的 **6 位数字验证码**（10 分钟内有效）即可解锁对话；后续可随时发送 **`状态`**（查看已绑设备与配额）或 **`解绑`**（多台发送 `解绑 序号` / `解绑 设备MAC`）自助管理。
 
 <a id="wechat-official-account"></a>
 
-| 🔑 体验服激活测试号（发 6 位码绑定） | 📲 微信公众号「AI杰克号」（欢迎关注） | 🎬 微信视频号「AI杰克号」（看实机效果） |
+| 🔑 设备激活测试号（发 6 位码绑定） | 📲 微信公众号「AI杰克号」（欢迎关注） | 🎬 微信视频号「AI杰克号」（看实机效果） |
 | :---: | :---: | :---: |
-| <img src="./docs/assets/wechat_mp_test_qrcode.jpg" width="160" alt="小灵体验服设备激活测试公众号二维码" /> | <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="AI杰克号微信公众号二维码" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="AI杰克号微信视频号二维码" /> |
+| <img src="./docs/assets/wechat_mp_test_qrcode.jpg" width="160" alt="小灵设备激活测试公众号二维码" /> | <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="AI杰克号微信公众号二维码" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="AI杰克号微信视频号二维码" /> |
 | 扫码关注并发送 **6 位码** 激活设备<br/>发送 `状态` / `解绑` 自助管理 | **欢迎关注「AI杰克号」**（`jackyxywu`）<br/>获取项目更新、AI 硬件教程与实战分享 | **想看具体的实机语音交互效果？**<br/>微信扫码观看双硬件有声对话与打断实测视频 |
 
 > 🛠️ **需要自建私有后端、Docker 一键部署或本地源码编译？**  
