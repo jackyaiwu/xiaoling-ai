@@ -254,16 +254,16 @@ To help makers evaluate hardware quickly, `xiaoling-esp32` ships with an out-of-
 
 | Mode | OTA Endpoint (`CONFIG_OTA_URL`) | How to Activate with the 6-Digit Pairing Code |
 | :--- | :--- | :--- |
-| **Mode A: Official Public Demo Gateway (Default)** | `https://jw-xiaoling.temvo.com/dev/ota` (`Client-Id: Public`) | No backend deployment required. Once connected to Wi-Fi, the board displays the **official WeChat QR code + 6-digit code** (headless boards announce the 6 digits via speaker). Scan the QR code with WeChat to follow **`AI杰克号`** and send the 6 digits to unlock automatically. |
+| **Mode A: Official Public Demo Gateway (Default)** | `https://jw-xiaoling.temvo.com/dev/ota` (`Client-Id: Public`) | No backend deployment required. Once connected to Wi-Fi, the board displays the **WeChat Test Account QR code + 6-digit code** (headless boards announce the 6 digits via speaker). Scan the **Device Activation WeChat Test Account** QR code below and send the 6 digits to unlock automatically. |
 | **Mode B: Self-Hosted Open-Source Backend** | Your own server URL (e.g., `http://192.168.1.100:8010/dev/ota` or `https://voice.example.com/dev/ota`) | No WeChat required! After Wi-Fi provisioning, read/listen to the **6-digit pairing code** from your ESP32 (ignore the default QR code on screen), open your own `xiaoling-admin` console -> **Device Management -> Add / Pair Device**, and enter the 6 digits to unlock immediately. |
 
-#### Mode A Reference: Official WeChat (`AI杰克号`) QR Code & Self-Service Commands
+#### Mode A Reference: Activation WeChat Test Account QR Code & Self-Service Commands
 
-When testing against the official demo gateway (especially on headless ESP32 boards without an LCD screen), scan the QR code below in WeChat to follow **`AI杰克号`** (WeChat ID: `jackyxywu`) and send plain-text commands in **English or Chinese**:
+When testing against the official demo gateway (especially on headless ESP32 boards without an LCD screen), scan the **Device Activation WeChat Test Account** QR code below and send plain-text commands in **English or Chinese** (you are also welcome to follow our official WeChat account **`AI杰克号`** / ID: `jackyxywu` for project updates):
 
-<p align="left">
-  <img src="./assets/wechat_mp_qrcode.jpg" width="160" alt="Official WeChat AI杰克号 QR Code" />
-</p>
+| 🔑 Activation Test Account (Send 6-Digit Code) | 📲 Official WeChat (`AI杰克号`) — Follow Us |
+| :---: | :---: |
+| <img src="./assets/wechat_mp_test_qrcode.jpg" width="160" alt="XiaoLing Demo Gateway Activation WeChat Test Account QR Code" /> | <img src="./assets/wechat_mp_qrcode.jpg" width="160" alt="Official WeChat AI杰克号 QR Code" /> |
 
 | Message Sent to Official WeChat | Action & Behavior |
 | :--- | :--- |
