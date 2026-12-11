@@ -40,14 +40,14 @@ No backend server or 5 GB ESP-IDF toolchain required—get your ESP32 board talk
    - `v1.0.2_bread-compact-wifi-s3cam-240x320.zip`: **ESP32-S3 Breadboard + Camera + ST7789 240×320 LCD**
 2. **Flash Directly in Your Browser**: Open **[Espressif Web ESPTool](https://espressif.github.io/esptool-js/)** in Chrome / Edge ➔ connect your board via USB and click **Connect** ➔ set **Flash Address to `0x0`**, pick `merged-binary.bin`, and click **Program**.
 3. **Provision Wi-Fi**: Reset the board, connect your phone to the `Xiaoling-XXXX` Wi-Fi hotspot, and configure Wi-Fi (connects to the public demo gateway out of the box, or enter your own self-hosted `/dev/ota` URL).
-4. **Activate via WeChat**: Scan the **`AI杰克号` Official WeChat** QR code below (WeChat ID: `jackyxywu`) and send the **6-digit pairing code** spoken/displayed by the board (valid for 10 minutes) to unlock voice chat immediately. Send **`status`** to list bound devices or **`unbind`** (`unbind 1` / `unbind <device_mac>`) to release slots anytime.
+4. **Activate via WeChat Test Account**: Scan the **Device Activation WeChat Test Account** QR code below and send the **6-digit pairing code** spoken/displayed by the board (valid for 10 minutes) to unlock voice chat immediately. Send **`status`** to list bound devices or **`unbind`** (`unbind 1` / `unbind <device_mac>`) to release slots anytime.
 
 <a id="wechat-official-account"></a>
 
-| 📲 Official WeChat (`AI杰克号`) — Activation & Management | 🎬 WeChat Channels (`AI杰克号`) — Live Video Demo |
-| :---: | :---: |
-| <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="WeChat Official Account AI杰克号 QR Code" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="WeChat Channels AI杰克号 QR Code" /> |
-| Scan to follow & send **6-digit code** to activate<br/>Send `status` / `unbind` to manage boards | **Want to hear the real-world voice & barge-in demo?**<br/>Scan in WeChat to watch live dual-hardware videos |
+| 🔑 Activation Test Account (Send 6-Digit Code) | 📲 Official WeChat (`AI杰克号`) — Follow Us | 🎬 WeChat Channels (`AI杰克号`) — Live Demo |
+| :---: | :---: | :---: |
+| <img src="./docs/assets/wechat_mp_test_qrcode.jpg" width="160" alt="XiaoLing Demo Gateway Activation WeChat Test Account QR Code" /> | <img src="./docs/assets/wechat_mp_qrcode.jpg" width="160" alt="WeChat Official Account AI杰克号 QR Code" /> | <img src="./docs/assets/wechat_channels_qrcode.png" width="160" alt="WeChat Channels AI杰克号 QR Code" /> |
+| Scan to follow & send **6-digit code** to activate<br/>Send `status` / `unbind` to manage boards | **Follow `AI杰克号`** (ID: `jackyxywu`)<br/>Project releases, AI hardware tutorials & updates | **Want to hear the real-world voice & barge-in demo?**<br/>Scan in WeChat to watch live dual-hardware videos |
 
 > 🛠️ **Want to self-host the full stack, deploy via Docker Compose, or build from source?**  
 > See **[Self-Hosting Quickstart Guide](./docs/QUICKSTART_SELF_HOSTING_EN.md)** (Git clone, Docker Compose & local source commands) and the **[Full-Stack Setup & Configuration Guide](./docs/SETUP_AND_CONFIGURATION_GUIDE_EN.md)**.
